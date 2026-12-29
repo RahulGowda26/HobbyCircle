@@ -1,0 +1,70 @@
+{
+  "name": "hobbicircle",
+  "version": "1.0.0",
+  "main": "index.js",
+  "dependencies": {
+    "@expo-google-fonts/inter": "^0.4.2",
+    "@expo/metro-runtime": "~57.0.19",
+    "@expo/vector-icons": "^15.0.2",
+    "@maplibre/maplibre-react-native": "^11.5.0",
+    "@react-native-async-storage/async-storage": "^3.1.1",
+    "@react-navigation/bottom-tabs": "^7.18.18",
+    "@react-navigation/native": "^7.3.18",
+    "@react-navigation/native-stack": "^7.18.10",
+    "@supabase/supabase-js": "^2.115.0",
+    "expo": "~57.0.19",
+    "expo-audio": "~57.0.5",
+    "expo-clipboard": "~57.0.2",
+    "expo-dev-client": "~57.0.21",
+    "expo-file-system": "~57.0.6",
+    "expo-font": "^57.0.3",
+    "expo-image-picker": "~57.0.15",
+    "expo-linear-gradient": "^57.0.1",
+    "expo-linking": "^57.0.9",
+    "expo-location": "~57.0.15",
+    "expo-notifications": "~57.0.19",
+    "expo-splash-screen": "~57.0.8",
+    "expo-status-bar": "~57.0.1",
+    "expo-task-manager": "~57.0.21",
+    "expo-web-browser": "^57.0.2",
+    "react": "19.2.3",
+    "react-dom": "19.2.3",
+    "react-native": "0.86.3",
+    "react-native-razorpay": "^3.0.0",
+    "react-native-safe-area-context": "^5.9.1",
+    "react-native-screens": "^4.27.0",
+    "react-native-url-polyfill": "^4.0.0",
+    "react-native-web": "^0.21.2"
+  },
+  "publishConfig": {
+    "executableFiles": [
+      "./android/gradlew"
+    ]
+  },
+  "scripts": {
+    "start": "expo start --dev-client",
+    "start:staging": "node scripts/start-staging.js",
+    "android": "expo run:android",
+    "ios": "expo run:ios",
+    "web": "expo start --web",
+    "reverse": "adb reverse tcp:8081 tcp:8081 && adb reverse tcp:8082 tcp:8082",
+    "bundle:android": "npx expo export:embed --entry-file index.js --platform android --dev false --bundle-output android/app/src/main/assets/index.android.bundle --assets-dest android/app/src/main/res",
+    "bundle:android:dev": "EXPO_PUBLIC_APP_ENV=dev npx expo export:embed --entry-file index.js --platform android --dev false --bundle-output android/app/src/main/assets/index.android.bundle --assets-dest android/app/src/main/res",
+    "bundle:android:staging": "EXPO_PUBLIC_APP_ENV=staging npx expo export:embed --entry-file index.js --platform android --dev false --bundle-output android/app/src/main/assets/index.android.bundle --assets-dest android/app/src/main/res",
+    "bundle:android:prod": "EXPO_PUBLIC_APP_ENV=production npx expo export:embed --entry-file index.js --platform android --dev false --bundle-output android/app/src/main/assets/index.android.bundle --assets-dest android/app/src/main/res",
+    "bundle:ios": "EXPO_PUBLIC_APP_ENV=production npx expo export:embed --entry-file index.js --platform ios --dev false --bundle-output ios/main.jsbundle --assets-dest ios",
+    "foray:security": "node scripts/foray-security/index.mjs --all",
+    "foray:security:audit": "node scripts/foray-security/index.mjs --audit",
+    "foray:security:test": "node scripts/foray-security/index.mjs --test",
+    "foray:security:package": "node scripts/foray-security/index.mjs --package",
+    "foray:security:report": "node scripts/foray-security/index.mjs --report"
+  },
+  "private": true,
+  "devDependencies": {
+    "@types/node": "^26.4.1",
+    "@types/react": "^19.2.18",
+    "@types/react-native": "^0.72.8",
+    "@types/react-native-razorpay": "^2.2.6",
+    "typescript": "^7.0.2"
+  }
+}

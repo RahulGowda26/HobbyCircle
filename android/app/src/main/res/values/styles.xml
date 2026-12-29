@@ -1,0 +1,18 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+  <style name="Theme.App.SplashScreen" parent="AppTheme">
+    <item name="android:windowBackground">@drawable/hobbycircle_native_splash</item>
+    <item name="android:windowSplashScreenBackground" tools:targetApi="31">@color/launchscreen_background</item>
+    <!-- The system applies a circular mask on Android 12+. Keep its slot blank
+         while the native window background holds the full square artwork. -->
+    <item name="android:windowSplashScreenAnimatedIcon" tools:targetApi="31">@drawable/hobbycircle_splash_blank</item>
+    <item name="android:windowSplashScreenAnimationDuration" tools:targetApi="31">0</item>
+  </style>
+  <style name="AppTheme" parent="Theme.AppCompat.DayNight.NoActionBar">
+    <item name="android:editTextBackground">@drawable/rn_edit_text_material</item>
+    <item name="colorPrimary">@color/colorPrimary</item>
+    <item name="android:statusBarColor">@android:color/transparent</item>
+    <item name="android:windowLightStatusBar">false</item>
+    <item name="android:navigationBarColor">@android:color/transparent</item>
+    <item name="android:windowBackground">@drawable/hobbycircle_native_splash</item>
+  </style>
+</resources>

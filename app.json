@@ -1,0 +1,78 @@
+{
+  "expo": {
+    "name": "FORAY",
+    "slug": "HobbyCircle",
+    "version": "1.0.0",
+    "scheme": "hobbicircle",
+    "icon": "./assets/icon.png",
+    "splash": {
+      "backgroundColor": "#08090C"
+    },
+    "ios": {
+      "bundleIdentifier": "com.hobbicircle",
+      "supportsTablet": false,
+      "infoPlist": {
+        "NSCameraUsageDescription": "FORAY needs camera access to let you capture profile pictures and activity photos.",
+        "NSPhotoLibraryUsageDescription": "FORAY needs access to your photo library to let you upload profile pictures and share activities.",
+        "NSPhotoLibraryAddUsageDescription": "FORAY needs permission to save activity replay and workout summary images to your photo library.",
+        "NSLocationWhenInUseUsageDescription": "FORAY needs your location to discover nearby hobbyists and track your real GPS route, pace, and distance during activities.",
+        "NSLocationAlwaysAndWhenInUseUsageDescription": "FORAY needs background location access to record your workout route and distance when your screen is turned off or the app is minimized.",
+        "NSLocationAlwaysUsageDescription": "FORAY needs background location access to record your workout route and distance when your screen is turned off or the app is minimized.",
+        "UIBackgroundModes": [
+          "location"
+        ]
+      }
+    },
+    "android": {
+      "package": "com.hobbicircle",
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#08090C"
+      },
+      "permissions": [
+        "ACCESS_COARSE_LOCATION",
+        "ACCESS_FINE_LOCATION",
+        "ACCESS_BACKGROUND_LOCATION",
+        "FOREGROUND_SERVICE",
+        "FOREGROUND_SERVICE_LOCATION"
+      ],
+      "softwareKeyboardLayoutMode": "resize",
+      "googleServicesFile": "./google-services.json"
+    },
+    "web": {
+      "bundler": "metro",
+      "favicon": "./assets/icon.png",
+      "name": "FORAY",
+      "shortName": "FORAY",
+      "themeColor": "#08090C",
+      "backgroundColor": "#08090C"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "7dfd3752-5c93-4227-9f2c-e286b5b8bb14"
+      }
+    },
+    "owner": "rahulgowda",
+    "plugins": [
+      "expo-audio",
+      "@maplibre/maplibre-react-native",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "FORAY needs access to your photo library to let you upload profile pictures and share activities.",
+          "cameraPermission": "FORAY needs camera access to let you capture profile pictures and activity photos."
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationAlwaysAndWhenInUsePermission": "Allow FORAY to access your location to track your real GPS route, pace, and distance during activities.",
+          "locationWhenInUsePermission": "Allow FORAY to access your location to track your real GPS route, pace, and distance during activities.",
+          "isAndroidBackgroundLocationEnabled": true,
+          "isAndroidForegroundServiceEnabled": true
+        }
+      ]
+    ]
+  }
+}

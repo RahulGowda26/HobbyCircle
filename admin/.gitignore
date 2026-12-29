@@ -1,0 +1,19 @@
+# Next.js
+.next/
+.next-*/
+.next-verify/
+out/
+
+# Dependencies
+node_modules/
+
+# Environment files
+.env*.local
+
+# Vercel
+.vercel
+
+# TypeScript
+*.tsbuildinfo
+next-env.d.ts
+

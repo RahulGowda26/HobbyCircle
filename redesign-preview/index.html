@@ -1,0 +1,477 @@
+<!doctype html>
+<html lang="en" data-palette="mineral-pine">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <title>FORAY — Local Activities, Communities, and People in Bengaluru</title>
+    <meta
+      name="description"
+      content="Find local pickup sports, reading circles, dawn rides, and hobby communities in Bengaluru. Built for real-world meetups with zero noise."
+    />
+    <meta name="theme-color" content="#EFECE4" />
+    <meta property="og:title" content="FORAY — Local Activities and Communities" />
+    <meta
+      property="og:description"
+      content="Find local sessions, clubs, and people who share your hobbies and pace in Bengaluru."
+    />
+    <meta property="og:type" content="website" />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23172220'/%3E%3Cpath d='M20 46V18h24v6H27v7h14v6H27v9z' fill='%23EFECE4'/%3E%3Ccircle cx='44' cy='43' r='4.5' fill='%23B83B28'/%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+
+    <!-- Side push drawer (pushes the entire app canvas over instead of covering it) -->
+    <aside
+      id="push-drawer"
+      class="push-drawer"
+      aria-label="Primary navigation drawer"
+      aria-hidden="true"
+    >
+      <div class="drawer-inner">
+        <div class="drawer-top">
+          <a href="#/discover" class="brand-lockup" data-route="discover" aria-label="FORAY home">
+            <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+              <path d="M9 25V7h14v3.4H12.8v4.2h8.2V18h-8.2v7z" fill="currentColor" />
+              <circle cx="22" cy="23.5" r="2.6" fill="var(--signal)" />
+            </svg>
+            <span class="brand-wordmark">FORAY</span>
+          </a>
+          <button
+            type="button"
+            class="icon-btn"
+            id="drawer-close-btn"
+            aria-label="Close navigation drawer"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+            </svg>
+          </button>
+        </div>
+
+        <nav class="drawer-nav" aria-label="Drawer sections">
+          <a href="#/discover" class="drawer-link" data-route="discover">
+            <span>Discover</span>
+            <kbd>G D</kbd>
+          </a>
+          <a href="#/activities" class="drawer-link" data-route="activities">
+            <span>Activities</span>
+            <kbd>G A</kbd>
+          </a>
+          <a href="#/communities" class="drawer-link" data-route="communities">
+            <span>Communities</span>
+            <kbd>G C</kbd>
+          </a>
+          <a href="#/people" class="drawer-link" data-route="people">
+            <span>People</span>
+            <kbd>G P</kbd>
+          </a>
+          <a href="#/account" class="drawer-link" data-route="account">
+            <span>Account and verification</span>
+            <kbd>G U</kbd>
+          </a>
+          <a href="#/missing-page" class="drawer-link" data-route="404">
+            <span>Preview 404 page</span>
+            <kbd>404</kbd>
+          </a>
+        </nav>
+
+        <div class="drawer-section">
+          <p class="drawer-label">Sanzo Wada color combinations</p>
+          <div class="palette-list" role="radiogroup" aria-label="Color combination">
+            <button type="button" class="palette-option" data-palette-btn="mineral-pine" role="radio" aria-checked="true">
+              <span class="swatches" aria-hidden="true">
+                <i style="background:#EFECE4"></i>
+                <i style="background:#1A5350"></i>
+                <i style="background:#B83B28"></i>
+              </span>
+              <span>Mineral paper and pine</span>
+            </button>
+            <button type="button" class="palette-option" data-palette-btn="indigo-ochre" role="radio" aria-checked="false">
+              <span class="swatches" aria-hidden="true">
+                <i style="background:#131B24"></i>
+                <i style="background:#4E8A8C"></i>
+                <i style="background:#D4893B"></i>
+              </span>
+              <span>Indigo night and ochre</span>
+            </button>
+            <button type="button" class="palette-option" data-palette-btn="sage-carmine" role="radio" aria-checked="false">
+              <span class="swatches" aria-hidden="true">
+                <i style="background:#E9ECE3"></i>
+                <i style="background:#2F5D46"></i>
+                <i style="background:#9E2F3A"></i>
+              </span>
+              <span>Sage linen and carmine</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="drawer-section">
+          <p class="drawer-label">Controls for preview</p>
+          <button type="button" class="drawer-action" id="btn-test-skeleton">
+            Replay skeleton loaders
+          </button>
+          <button type="button" class="drawer-action" id="btn-toggle-error-sim">
+            Simulate network error: <strong id="error-sim-state">Off</strong>
+          </button>
+          <button type="button" class="drawer-action" id="btn-open-shortcuts">
+            Keyboard and gesture guide
+          </button>
+        </div>
+
+        <div class="drawer-contact">
+          <p class="drawer-label">Direct desk</p>
+          <a href="tel:+918041234567" class="contact-link">+91 80 4123 4567</a>
+          <a href="mailto:hello@foray.club" class="contact-link">hello@foray.club</a>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main pushed canvas -->
+    <div id="app-shell" class="app-shell">
+      <!-- Sticky compact top bar (big title shrinks smoothly into this bar on scroll) -->
+      <header id="top-bar" class="top-bar">
+        <div class="top-bar-inner">
+          <div class="top-left">
+            <button
+              type="button"
+              class="icon-btn"
+              id="drawer-open-btn"
+              aria-label="Open navigation drawer"
+              aria-expanded="false"
+              aria-controls="push-drawer"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 7h16M4 12h11M4 17h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+              </svg>
+            </button>
+
+            <a href="#/discover" class="brand-lockup" data-route="discover" aria-label="FORAY home">
+              <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+                <path d="M9 25V7h14v3.4H12.8v4.2h8.2V18h-8.2v7z" fill="currentColor" />
+                <circle cx="22" cy="23.5" r="2.6" fill="var(--signal)" />
+              </svg>
+              <span class="brand-wordmark">FORAY</span>
+            </a>
+
+            <span id="compact-page-title" class="compact-title" aria-hidden="true">Discover</span>
+          </div>
+
+          <!-- Desktop top nav with Amazon safe-triangle hover menu -->
+          <nav class="desktop-nav" aria-label="Primary">
+            <div class="safe-menu-anchor" id="explore-menu-anchor">
+              <button
+                type="button"
+                class="nav-text-btn"
+                id="explore-menu-trigger"
+                aria-expanded="false"
+                aria-haspopup="true"
+              >
+                Explore
+                <svg viewBox="0 0 16 16" class="chev" aria-hidden="true">
+                  <path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </button>
+
+              <!-- Safe-triangle hover panel -->
+              <div class="safe-menu-panel" id="safe-menu-panel" role="menu" aria-hidden="true">
+                <div class="safe-menu-cats" id="safe-menu-cats">
+                  <button type="button" class="safe-cat is-active" data-cat="sports">Sports</button>
+                  <button type="button" class="safe-cat" data-cat="outdoors">Outdoors</button>
+                  <button type="button" class="safe-cat" data-cat="creative">Creative</button>
+                  <button type="button" class="safe-cat" data-cat="tech">Technology</button>
+                  <button type="button" class="safe-cat" data-cat="social">Reading and games</button>
+                </div>
+                <div class="safe-menu-detail" id="safe-menu-detail"></div>
+              </div>
+            </div>
+
+            <a href="#/activities" class="nav-text-link" data-route="activities">Activities</a>
+            <a href="#/communities" class="nav-text-link" data-route="communities">Communities</a>
+            <a href="#/people" class="nav-text-link" data-route="people">People</a>
+          </nav>
+
+          <div class="top-right">
+            <span id="swr-indicator" class="swr-status" role="status" aria-live="polite">
+              <span class="swr-dot" aria-hidden="true"></span>
+              <span id="swr-label">Up to date</span>
+            </span>
+            <button
+              type="button"
+              class="top-search-btn"
+              id="top-cmd-btn"
+              aria-label="Open command menu"
+            >
+              <span>Search</span>
+              <kbd>⌘K</kbd>
+            </button>
+            <a href="#/account" class="account-link" data-route="account">Account</a>
+          </div>
+        </div>
+      </header>
+
+      <!-- Swipeable viewport for tabs + predictive swipe-back detail overlay -->
+      <main id="main-content" class="main-content" tabindex="-1">
+        <div id="tab-stage" class="tab-stage" aria-live="polite">
+          <!-- Rendered by app.js -->
+        </div>
+      </main>
+
+      <!-- Persistent Footer (clickable logo, phone, email, real routes, 404 preview, © 2026) -->
+      <footer class="site-footer" id="site-footer">
+        <div class="footer-grid">
+          <div class="footer-brand-col">
+            <a href="#/discover" class="brand-lockup" data-route="discover" aria-label="FORAY home">
+              <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+                <path d="M9 25V7h14v3.4H12.8v4.2h8.2V18h-8.2v7z" fill="currentColor" />
+                <circle cx="22" cy="23.5" r="2.6" fill="var(--signal)" />
+              </svg>
+              <span class="brand-wordmark">FORAY</span>
+            </a>
+            <p class="footer-note">
+              Real-world sessions, clubs, and hobby circles across Bengaluru.
+            </p>
+            <div class="footer-contact">
+              <a href="tel:+918041234567" class="contact-link">+91 80 4123 4567</a>
+              <a href="mailto:hello@foray.club" class="contact-link">hello@foray.club</a>
+            </div>
+          </div>
+
+          <div class="footer-col">
+            <h3>Explore</h3>
+            <a href="#/discover" data-route="discover">Discover</a>
+            <a href="#/activities" data-route="activities">Activities</a>
+            <a href="#/communities" data-route="communities">Communities</a>
+            <a href="#/people" data-route="people">People</a>
+          </div>
+
+          <div class="footer-col">
+            <h3>Account</h3>
+            <a href="#/account" data-route="account">Sign in with code</a>
+            <button type="button" class="footer-btn-link" data-open-sheet="saved">Saved items</button>
+            <button type="button" class="footer-btn-link" data-open-sheet="host">Host a session</button>
+            <a href="#/missing-page" data-route="404">Custom 404 page</a>
+          </div>
+
+          <div class="footer-col">
+            <h3>Information</h3>
+            <button type="button" class="footer-btn-link" data-open-sheet="guidelines">Community rules</button>
+            <button type="button" class="footer-btn-link" data-open-sheet="privacy">Privacy policy</button>
+            <button type="button" class="footer-btn-link" data-open-sheet="terms">Terms of use</button>
+            <button type="button" class="footer-btn-link" data-open-sheet="shortcuts">Shortcuts and gestures</button>
+          </div>
+        </div>
+
+        <div class="footer-bottom">
+          <p>© <span id="copyright-year">2026</span> FORAY. Bengaluru, India.</p>
+          <p class="footer-backup-note">
+            Original app interface remains intact in the project backup.
+          </p>
+        </div>
+      </footer>
+    </div>
+
+    <!-- Detail View Layer (supports swipe back from anywhere + predictive back peek) -->
+    <div id="detail-layer" class="detail-layer" aria-hidden="true">
+      <div class="detail-backdrop" id="detail-backdrop"></div>
+      <section
+        id="detail-panel"
+        class="detail-panel"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="detail-heading"
+      >
+        <div class="detail-topbar">
+          <button type="button" class="back-btn" id="detail-back-btn">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <span>Back</span>
+          </button>
+          <span class="detail-hint">Swipe right from anywhere to go back</span>
+        </div>
+        <div id="detail-body" class="detail-body"></div>
+      </section>
+    </div>
+
+    <!-- Floating Pill Tab Bar (shrinks on scroll, animates icon on tap, long-press shortcuts, grows into menu tray, bottom thumb search) -->
+    <div class="dock-container" id="dock-container">
+      <!-- Growing menu tray that expands directly upward out of the bottom bar -->
+      <div id="growing-menu" class="growing-menu" role="region" aria-label="Expanded quick menu" aria-hidden="true">
+        <div class="growing-menu-header">
+          <span>Quick actions</span>
+          <button type="button" class="icon-btn" id="close-growing-menu" aria-label="Collapse menu">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M6 15l6-6 6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" transform="rotate(180 12 12)" />
+            </svg>
+          </button>
+        </div>
+        <div class="growing-menu-grid">
+          <button type="button" class="tray-action" data-open-sheet="host">
+            <strong>Host a session</strong>
+            <span>Create a pickup game or meetup</span>
+          </button>
+          <button type="button" class="tray-action" data-open-sheet="saved">
+            <strong>Saved items</strong>
+            <span id="saved-count-label">0 saved</span>
+          </button>
+          <button type="button" class="tray-action" data-route-jump="account">
+            <strong>Sign in with OTP</strong>
+            <span>One-time code autofill</span>
+          </button>
+          <button type="button" class="tray-action" data-open-sheet="shortcuts">
+            <strong>Navigation gestures</strong>
+            <span>All 10 patterns and shortcuts</span>
+          </button>
+        </div>
+        <div class="growing-menu-palettes">
+          <span>Palette</span>
+          <div class="mini-swatches">
+            <button type="button" data-palette-btn="mineral-pine" title="Mineral paper and pine" aria-label="Mineral paper and pine palette"></button>
+            <button type="button" data-palette-btn="indigo-ochre" title="Indigo night and ochre" aria-label="Indigo night and ochre palette"></button>
+            <button type="button" data-palette-btn="sage-carmine" title="Sage linen and carmine" aria-label="Sage linen and carmine palette"></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Long-press tab shortcuts popover -->
+      <div id="tab-shortcuts-popover" class="tab-popover" role="menu" aria-hidden="true"></div>
+
+      <nav class="floating-dock" id="floating-dock" aria-label="Primary tabs">
+        <button type="button" class="dock-tab is-active" data-tab="discover" aria-current="page">
+          <span class="tab-icon" data-icon="discover" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.7" />
+              <polygon class="compass-needle" points="12,6.5 14.4,12 12,17.5 9.6,12" fill="currentColor" />
+            </svg>
+          </span>
+          <span class="tab-label">Discover</span>
+        </button>
+
+        <button type="button" class="dock-tab" data-tab="activities">
+          <span class="tab-icon" data-icon="activities" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <rect x="4" y="5.5" width="16" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="1.7" />
+              <path d="M4 10h16M8.5 3.5v4M15.5 3.5v4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+              <circle class="cal-dot" cx="12" cy="14.5" r="1.8" fill="currentColor" />
+            </svg>
+          </span>
+          <span class="tab-label">Activities</span>
+        </button>
+
+        <button type="button" class="dock-tab" data-tab="communities">
+          <span class="tab-icon" data-icon="communities" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <circle cx="9.2" cy="10" r="3.4" fill="none" stroke="currentColor" stroke-width="1.7" />
+              <circle class="comm-second" cx="15.8" cy="10.8" r="2.8" fill="none" stroke="currentColor" stroke-width="1.7" />
+              <path d="M3.5 19c.6-2.9 2.9-4.5 5.7-4.5S14.3 16.1 14.9 19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+            </svg>
+          </span>
+          <span class="tab-label">Clubs</span>
+        </button>
+
+        <button type="button" class="dock-tab" data-tab="people">
+          <span class="tab-icon" data-icon="people" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <circle cx="12" cy="8.2" r="3.6" fill="none" stroke="currentColor" stroke-width="1.7" />
+              <path class="person-arc" d="M5 19.5c.9-3.6 3.7-5.5 7-5.5s6.1 1.9 7 5.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+            </svg>
+          </span>
+          <span class="tab-label">People</span>
+        </button>
+
+        <span class="dock-sep" aria-hidden="true"></span>
+
+        <!-- Bottom thumb-zone search button -->
+        <button
+          type="button"
+          class="dock-action"
+          id="thumb-search-btn"
+          aria-label="Search (Command K)"
+          title="Search (⌘K)"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="10.8" cy="10.8" r="6.4" fill="none" stroke="currentColor" stroke-width="1.8" />
+            <path d="M15.8 15.8L20 20" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+          </svg>
+        </button>
+
+        <!-- Toggle to grow bottom bar into menu tray -->
+        <button
+          type="button"
+          class="dock-action"
+          id="grow-menu-btn"
+          aria-label="Open quick menu"
+          aria-expanded="false"
+          aria-controls="growing-menu"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+          </svg>
+        </button>
+      </nav>
+    </div>
+
+    <!-- Command Menu (⌘K / Ctrl+K) -->
+    <div id="cmd-overlay" class="modal-overlay" aria-hidden="true">
+      <div class="cmd-dialog" role="dialog" aria-modal="true" aria-label="Command menu">
+        <div class="cmd-input-row">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="10.8" cy="10.8" r="6.4" fill="none" stroke="currentColor" stroke-width="1.8" />
+            <path d="M15.8 15.8L20 20" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+          </svg>
+          <input
+            id="cmd-input"
+            type="text"
+            placeholder="Jump to a section, search clubs, or run a command..."
+            autocomplete="off"
+          />
+          <button type="button" class="cmd-esc" id="cmd-close-btn">Esc</button>
+        </div>
+        <div id="cmd-results" class="cmd-results" role="listbox"></div>
+        <div class="cmd-footer">
+          <span>Use arrow keys to move</span>
+          <span>Enter to open</span>
+          <span>Esc to close</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Swipe-to-dismiss Bottom Sheet -->
+    <div id="sheet-overlay" class="sheet-overlay" aria-hidden="true">
+      <div class="sheet-backdrop" id="sheet-backdrop"></div>
+      <div id="sheet-panel" class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+        <div class="sheet-grabber-zone" id="sheet-grabber">
+          <span class="sheet-grabber" aria-hidden="true"></span>
+        </div>
+        <div class="sheet-header">
+          <h2 id="sheet-title">Sheet</h2>
+          <button type="button" class="icon-btn" id="sheet-close-btn" aria-label="Close sheet">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+            </svg>
+          </button>
+        </div>
+        <div id="sheet-body" class="sheet-body"></div>
+      </div>
+    </div>
+
+    <!-- Toast Stack (success, error, undo toasts) -->
+    <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="false"></div>
+
+    <script src="./app.js" defer></script>
+  </body>
+</html>

@@ -1,0 +1,90 @@
+# Learn more https://docs.github.com/en/get-started/getting-started-with-git/ignoring-files
+
+# dependencies
+node_modules/
+
+# Expo
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+
+# Native
+*.orig.*
+*.jks
+*.keystore
+*.p8
+*.p12
+*.key
+*.mobileprovision
+key.properties
+signing.properties
+credentials.json
+
+
+# Metro
+.metro-health-check*
+
+# debug
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+
+# macOS
+.DS_Store
+*.pem
+
+# local env files
+.env*.local
+.env.staging*
+
+# typescript
+*.tsbuildinfo
+
+# supabase cli temporary files
+supabase/.temp/
+
+# Generated Android build files — preserve native source
+android/app/build
+android/app/build/
+android/app/.cxx
+android/app/.cxx/
+android/.gradle
+android/.gradle/
+android/build
+android/build/
+android/.idea
+android/.idea/
+
+# Local project files not needed in cloud builds
+.git/
+scratch/
+security-output/
+FORAY_FINAL_SECURITY_REVIEW_PACKAGE/
+FORAY_FINAL_SECURITY_REVIEW_PACKAGE_V2/
+FORAY_FINAL_SECURITY_REVIEW_PACKAGE_V3/
+workspaces/
+admin/
+ios-simulator-build/
+
+# Root-level temporary and preview files
+/*.png
+/*.jpg
+/*.jpeg
+*.log
+
+# Binary builds and archives
+*.apk
+*.aab
+*.tar.gz
+*.zip
+*.bin
+*.pack
+
+# Legacy local files
+foray_backup_20261107.tar.gz
+FORAY-v1.0.0-release.apk
+FORAY-v1.0.1-redesign-release.apk
+foray-latest.apk
+HobbiCircle.apk
+.env

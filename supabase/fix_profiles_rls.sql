@@ -1,0 +1,6 @@
+-- OBSOLETE: Do not execute this helper.
+-- It previously granted cross-user SELECT on every column in public.profiles.
+-- The local-only migration 20261023000000_profile_and_activity_authorization.sql
+-- replaces that behavior with owner-only base-table access and authenticated,
+-- allowlisted public_profiles/discoverable_profiles views. Reapplying the old
+-- broad policy would undo that protection.

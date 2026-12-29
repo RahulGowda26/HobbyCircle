@@ -1,0 +1,108 @@
+# Learn more https://docs.github.com/en/get-started/getting-started-with-git/ignoring-files
+
+# dependencies
+node_modules/
+
+# Expo
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+
+# Native
+*.orig.*
+*.jks
+*.keystore
+*.p8
+*.p12
+*.key
+*.mobileprovision
+key.properties
+signing.properties
+credentials.json
+
+
+# Metro
+.metro-health-check*
+
+# debug
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+
+# macOS
+.DS_Store
+*.pem
+
+# local env files
+.env
+.env*.local
+.env.staging*
+*backup*.json
+*.tar.gz
+
+# typescript
+*.tsbuildinfo
+
+# supabase cli temporary files
+supabase/.temp/
+
+# macOS metadata
+.DS_Store
+
+# Scratch / dev session artifacts
+scratch/
+
+# Android build outputs (regeneratable)
+android/app/build/
+android/app/.cxx/
+android/.gradle/
+android/.idea/
+
+# Admin dashboard cache (regeneratable)
+admin/.next/
+admin/node_modules/
+
+# Expo build outputs
+dist/
+web-build/
+
+# Old APK/AAB artifacts at root
+*.apk
+*.aab
+*.zip
+
+# Web export & local backups
+dist-web/
+backups/
+ios-simulator-build/
+ios/Pods/
+ios/build/
+
+# Firebase client configs (provide locally per environment)
+google-services.json
+android/app/google-services.json
+
+# Agent / editor metadata & internal audit packages
+.agents/
+.claude/
+skills-lock.json
+security-output/
+FORAY_FINAL_SECURITY_REVIEW_PACKAGE*/
+FORAY_*REPORT*.md
+FORAY_*REVIEW*.md
+FORAY_*AUDIT*.md
+FORAY_*STAGE_*.sql
+FORAY_REMEDIATION_*.md
+FORAY_REMEDIATION_*.sql
+FORAY_PACKAGE_INDEX.md
+PROPOSED_DB_SECURITY_REMEDIATIONS.sql
+SECURITY_*.md
+PACKAGE_INDEX.md
+ENCRYPTION_AND_TECHNOLOGY_INVENTORY.md
+
+# Workspaces (staging only)
+workspaces/
+
+# iOS offline bundles (tracked intentionally; remove this line to stop tracking)
+# ios/main.jsbundle
