@@ -3,6 +3,7 @@
 // Enforces bounded request timeouts and transient retries on idempotent reads.
 // Credentials are read from EXPO_PUBLIC_ environment variables — never hardcoded.
 
+import { Platform } from 'react-native';
 import 'react-native-url-polyfill/auto';
 import { createClient } from '@supabase/supabase-js';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -81,7 +82,7 @@ export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
     storage: AsyncStorage,
     autoRefreshToken: true,
     persistSession: true,
-    detectSessionInUrl: false, // Required for React Native
+    detectSessionInUrl: Platform.OS === 'web', // Parse OAuth/recovery callbacks from URL on web; disabled on native
   },
   global: {
     fetch: fetchWithTimeoutAndRetry,

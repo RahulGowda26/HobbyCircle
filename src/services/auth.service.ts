@@ -2,7 +2,7 @@
 // All errors are mapped to human-readable messages here.
 // Raw Supabase error strings never propagate to the UI.
 
-import { DeviceEventEmitter } from 'react-native';
+import { DeviceEventEmitter, Platform } from 'react-native';
 import * as WebBrowser from 'expo-web-browser';
 import * as Linking from 'expo-linking';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -65,6 +65,13 @@ function mapAuthError(error: unknown): string {
 
 const exchangingCodes = new Set<string>();
 
+function getAuthRedirectUrl(nativePath: string): string {
+  if (Platform.OS === 'web' && typeof window !== 'undefined') {
+    return window.location.origin;
+  }
+  return Linking.createURL(nativePath, { scheme: 'hobbicircle' }) || `hobbicircle://${nativePath}`;
+}
+
 export const AuthService = {
   /**
    * Sign up a new user with email and password.
@@ -75,7 +82,7 @@ export const AuthService = {
       email: credentials.email.trim().toLowerCase(),
       password: credentials.password,
       options: {
-        emailRedirectTo: 'hobbicircle://auth/callback',
+        emailRedirectTo: getAuthRedirectUrl('auth/callback'),
         data: {
           first_name: credentials.fullName?.trim(),
           date_of_birth: credentials.dob,
@@ -125,11 +132,11 @@ export const AuthService = {
    * Uses a generic success message to avoid account enumeration.
    */
   async requestPasswordReset(request: PasswordResetRequest): Promise<void> {
-    const redirectUrl = Linking.createURL('auth/reset-password', { scheme: 'hobbicircle' });
+    const redirectUrl = getAuthRedirectUrl('auth/reset-password');
     const { error } = await supabase.auth.resetPasswordForEmail(
       request.email.trim().toLowerCase(),
       {
-        redirectTo: redirectUrl || 'hobbicircle://auth/reset-password',
+        redirectTo: redirectUrl,
       }
     );
 
@@ -197,7 +204,23 @@ export const AuthService = {
    * to Linking URL events and openAuthSessionAsync.
    */
   async performOAuth(provider: 'google' | 'apple'): Promise<Session | null> {
-    const redirectUrl = Linking.createURL('auth/callback', { scheme: 'hobbicircle' });
+    const redirectUrl = getAuthRedirectUrl('auth/callback');
+
+    if (Platform.OS === 'web') {
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider,
+        options: {
+          redirectTo: redirectUrl,
+        },
+      });
+
+      if (error) {
+        throw new Error(mapAuthError(error));
+      }
+
+      // Browser navigates away to provider; Supabase JS hydrates the session on return.
+      return null;
+    }
 
     const { data, error } = await supabase.auth.signInWithOAuth({
       provider,

@@ -3,7 +3,7 @@
 // All navigation decisions flow from this context — no manual session checks.
 
 import React, { createContext, useEffect, useState, useCallback, useRef } from 'react';
-import { DeviceEventEmitter } from 'react-native';
+import { DeviceEventEmitter, Platform } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Linking from 'expo-linking';
 import type { Session, User } from '@supabase/supabase-js';
@@ -312,6 +312,13 @@ export function AuthProvider({
         }
       }
     };
+
+    // On web, @supabase/supabase-js handles OAuth/recovery callbacks via detectSessionInUrl.
+    if (Platform.OS === 'web') {
+      return () => {
+        subscription.unsubscribe();
+      };
+    }
 
     const linkingSub = Linking.addEventListener('url', handleDeepLink);
     Linking.getInitialURL().then((url) => {
