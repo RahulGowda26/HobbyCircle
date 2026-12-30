@@ -17,19 +17,19 @@ FORAY connects people around real-world sessions, clubs, and shared interests ac
 
 ## Screenshots
 
-### Redesigned Web Preview (Discover, Laptop)
+### Mobile App (iOS & Android)
 
-![FORAY redesigned Discover screen on desktop](docs/images/discover-desktop.jpg)
-
-### Mobile Views (390×844)
-
-![FORAY redesigned Discover and Account screens on mobile](docs/images/discover-mobile.jpg)
-
-### Activities Ledger, Account OTP, and Custom 404
-
-| Activities | Account (OTP) | Custom 404 |
+| Welcome & Auth | Home | Discover |
 | --- | --- | --- |
-| ![Activities ledger view](docs/images/activities-ledger.jpg) | ![Account OTP and Sanzo Wada palette switcher](docs/images/account-otp.jpg) | ![Custom 404 page](docs/images/not-found-404.jpg) |
+| ![FORAY Welcome and Sign-In screen](docs/images/app-welcome.jpg) | ![FORAY Home dashboard with activity shortcuts](docs/images/app-home.jpg) | ![FORAY Discover cards for Activities, Communities, and People](docs/images/app-discover.jpg) |
+
+| Communities | Community Detail | Track Activity | Log Activity |
+| --- | --- | --- | --- |
+| ![FORAY Communities directory](docs/images/app-communities.jpg) | ![FORAY Community detail feed and tabs](docs/images/app-community-detail.jpg) | ![FORAY live GPS Track Activity picker](docs/images/app-track-activity.jpg) | ![FORAY Log Activity picker](docs/images/app-log-activity.jpg) |
+
+### Web App (Expo Web, Desktop)
+
+![FORAY running on web in Chrome](docs/images/app-web-desktop.jpg)
 
 ### Discover Editorial Photography
 
@@ -144,6 +144,11 @@ Then open `http://localhost:4173`.
    ```bash
    npx expo export --platform web --output-dir dist-web
    ```
+
+6. **Web OAuth Setup (Google / Apple):**
+   - On web, `AuthService` uses `window.location.origin` as the redirect URL and Supabase enables `detectSessionInUrl: Platform.OS === 'web'`.
+   - In **Supabase Dashboard → Authentication → URL Configuration → Redirect URLs**, add your web origin (for example `http://localhost:4174` and `http://localhost:4174/**`) while keeping the mobile deep link `Site URL` unchanged.
+   - When serving `dist-web/` statically, enable SPA fallback to `index.html` so direct refreshes on client routes (such as `/Login`) do not return `404`.
 
 ## Scripts and Tests
 
