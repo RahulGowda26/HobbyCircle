@@ -16,6 +16,8 @@ import {
   TextInput,
   Alert,
   ScrollView,
+  Platform,
+  useWindowDimensions,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { FontFamily } from '../../../theme';
@@ -61,6 +63,8 @@ export const HomeMyActivitiesSection = React.memo(
     onPressSeeAll,
   }: HomeMyActivitiesSectionProps) {
     const glass = useGlassTokens();
+    const { width: viewportWidth } = useWindowDimensions();
+    const isDesktopWeb = Platform.OS === 'web' && viewportWidth >= 900;
     const [activeTab, setActiveTab] = useState<MyActivitiesTab>('attending');
     const [savedSearch, setSavedSearch] = useState('');
     const [isBulkSelecting, setIsBulkSelecting] = useState(false);
@@ -312,28 +316,54 @@ export const HomeMyActivitiesSection = React.memo(
     const renderCompactEmptyState = (
       _title: string,
       _subtitle: string
-    ) => (
-      <View style={styles.spaciousEmptyWrap}>
-        <View style={styles.spaciousIconBadge}>
-          <Ionicons name="calendar-outline" size={28} color="#E5E7EB" />
+    ) =>
+      isDesktopWeb ? (
+        <View style={styles.desktopEmptyCard}>
+          <View style={styles.desktopEmptyLeft}>
+            <View style={styles.desktopEmptyIcon}>
+              <Ionicons name="calendar-outline" size={22} color={IVORY} />
+            </View>
+            <View style={{ flex: 1, gap: 3 }}>
+              <Text style={[styles.desktopEmptyTitle, { color: titleColor }]}>
+                No plans yet? Let's change that.
+              </Text>
+              <Text style={[styles.desktopEmptySubtitle, { color: mutedColor }]}>
+                Discover activities happening around you and find something worth looking forward to.
+              </Text>
+            </View>
+          </View>
+          <TouchableOpacity
+            style={styles.desktopEmptyBtn}
+            onPress={onExploreActivities}
+            activeOpacity={0.85}
+            accessibilityRole="button"
+            accessibilityLabel="Discover Activities"
+          >
+            <Text style={styles.desktopEmptyBtnText}>Discover Activities →</Text>
+          </TouchableOpacity>
         </View>
-        <Text style={[styles.spaciousEmptyTitle, { color: titleColor }]}>
-          No plans yet? Let's change that.
-        </Text>
-        <Text style={[styles.spaciousEmptySubtitle, { color: mutedColor }]}>
-          Discover activities happening around you and find something worth looking forward to.
-        </Text>
-        <TouchableOpacity
-          style={styles.spaciousPrimaryBtn}
-          onPress={onExploreActivities}
-          activeOpacity={0.82}
-          accessibilityRole="button"
-          accessibilityLabel="Discover Activities"
-        >
-          <Text style={styles.spaciousPrimaryBtnText}>Discover Activities →</Text>
-        </TouchableOpacity>
-      </View>
-    );
+      ) : (
+        <View style={styles.spaciousEmptyWrap}>
+          <View style={styles.spaciousIconBadge}>
+            <Ionicons name="calendar-outline" size={28} color="#E5E7EB" />
+          </View>
+          <Text style={[styles.spaciousEmptyTitle, { color: titleColor }]}>
+            No plans yet? Let's change that.
+          </Text>
+          <Text style={[styles.spaciousEmptySubtitle, { color: mutedColor }]}>
+            Discover activities happening around you and find something worth looking forward to.
+          </Text>
+          <TouchableOpacity
+            style={styles.spaciousPrimaryBtn}
+            onPress={onExploreActivities}
+            activeOpacity={0.82}
+            accessibilityRole="button"
+            accessibilityLabel="Discover Activities"
+          >
+            <Text style={styles.spaciousPrimaryBtnText}>Discover Activities →</Text>
+          </TouchableOpacity>
+        </View>
+      );
 
     const tabs: { key: MyActivitiesTab; label: string; count: number }[] = [
       { key: 'attending', label: 'Attending', count: filteredAttending.length },
@@ -344,8 +374,53 @@ export const HomeMyActivitiesSection = React.memo(
     return (
       <View style={styles.container}>
         {/* Header */}
-        <View style={styles.headerRow}>
-          <Text style={[styles.sectionTitle, { color: titleColor }]}>My Activities</Text>
+        <View style={[styles.headerRow, isDesktopWeb && styles.headerRowDesktop]}>
+          <View style={isDesktopWeb ? styles.desktopHeaderLeft : undefined}>
+            <Text style={[styles.sectionTitle, { color: titleColor }]}>My Activities</Text>
+            {isDesktopWeb && (
+              <View
+                style={[
+                  styles.segmentedBar,
+                  styles.segmentedBarDesktop,
+                  { backgroundColor: surfaceBg, borderColor: dividerColor },
+                ]}
+              >
+                {tabs.map((tab) => {
+                  const isActive = activeTab === tab.key;
+                  return (
+                    <TouchableOpacity
+                      key={tab.key}
+                      style={[styles.segmentPill, isActive && styles.segmentPillActive]}
+                      onPress={() => setActiveTab(tab.key)}
+                      activeOpacity={0.82}
+                      accessibilityRole="tab"
+                      accessibilityState={{ selected: isActive }}
+                    >
+                      <Text
+                        style={[
+                          styles.segmentLabel,
+                          { color: isActive ? '#000000' : mutedColor },
+                          isActive && styles.segmentLabelActive,
+                        ]}
+                      >
+                        {tab.label}
+                      </Text>
+                      {tab.count > 0 && (
+                        <Text
+                          style={[
+                            styles.segmentCount,
+                            { color: isActive ? '#26231E' : mutedColor },
+                          ]}
+                        >
+                          {tab.count}
+                        </Text>
+                      )}
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+            )}
+          </View>
           {onPressSeeAll && (
             <TouchableOpacity
               onPress={onPressSeeAll}
@@ -359,42 +434,44 @@ export const HomeMyActivitiesSection = React.memo(
           )}
         </View>
 
-        {/* Editorial Segmented Selector: Attending | Saved | Past */}
-        <View style={[styles.segmentedBar, { backgroundColor: surfaceBg, borderColor: dividerColor }]}>
-          {tabs.map((tab) => {
-            const isActive = activeTab === tab.key;
-            return (
-              <TouchableOpacity
-                key={tab.key}
-                style={[styles.segmentPill, isActive && styles.segmentPillActive]}
-                onPress={() => setActiveTab(tab.key)}
-                activeOpacity={0.82}
-                accessibilityRole="tab"
-                accessibilityState={{ selected: isActive }}
-              >
-                <Text
-                  style={[
-                    styles.segmentLabel,
-                    { color: isActive ? '#000000' : mutedColor },
-                    isActive && styles.segmentLabelActive,
-                  ]}
+        {/* Editorial Segmented Selector: Attending | Saved | Past (Mobile / Native) */}
+        {!isDesktopWeb && (
+          <View style={[styles.segmentedBar, { backgroundColor: surfaceBg, borderColor: dividerColor }]}>
+            {tabs.map((tab) => {
+              const isActive = activeTab === tab.key;
+              return (
+                <TouchableOpacity
+                  key={tab.key}
+                  style={[styles.segmentPill, isActive && styles.segmentPillActive]}
+                  onPress={() => setActiveTab(tab.key)}
+                  activeOpacity={0.82}
+                  accessibilityRole="tab"
+                  accessibilityState={{ selected: isActive }}
                 >
-                  {tab.label}
-                </Text>
-                {tab.count > 0 && (
                   <Text
                     style={[
-                      styles.segmentCount,
-                      { color: isActive ? '#26231E' : mutedColor },
+                      styles.segmentLabel,
+                      { color: isActive ? '#000000' : mutedColor },
+                      isActive && styles.segmentLabelActive,
                     ]}
                   >
-                    {tab.count}
+                    {tab.label}
                   </Text>
-                )}
-              </TouchableOpacity>
-            );
-          })}
-        </View>
+                  {tab.count > 0 && (
+                    <Text
+                      style={[
+                        styles.segmentCount,
+                        { color: isActive ? '#26231E' : mutedColor },
+                      ]}
+                    >
+                      {tab.count}
+                    </Text>
+                  )}
+                </TouchableOpacity>
+              );
+            })}
+          </View>
+        )}
 
         {/* Attending */}
         {activeTab === 'attending' && (
@@ -568,6 +645,64 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     marginBottom: 10,
   },
+  headerRowDesktop: {
+    paddingHorizontal: 0,
+    marginBottom: 16,
+  },
+  desktopHeaderLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 20,
+  },
+  desktopEmptyCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 24,
+    paddingHorizontal: 24,
+    paddingVertical: 22,
+    borderRadius: 18,
+    backgroundColor: '#0C0F14',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.08)',
+  },
+  desktopEmptyLeft: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 16,
+  },
+  desktopEmptyIcon: {
+    width: 48,
+    height: 48,
+    borderRadius: 14,
+    backgroundColor: '#151922',
+    borderWidth: 1,
+    borderColor: 'rgba(245, 240, 232, 0.1)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  desktopEmptyTitle: {
+    fontFamily: FontFamily.bold,
+    fontSize: 16,
+    letterSpacing: -0.2,
+  },
+  desktopEmptySubtitle: {
+    fontFamily: FontFamily.regular,
+    fontSize: 13.5,
+    lineHeight: 19,
+  },
+  desktopEmptyBtn: {
+    backgroundColor: IVORY,
+    paddingHorizontal: 20,
+    paddingVertical: 11,
+    borderRadius: 999,
+  },
+  desktopEmptyBtnText: {
+    fontFamily: FontFamily.semiBold,
+    fontSize: 13.5,
+    color: '#08090C',
+  },
   sectionTitle: {
     fontFamily: FontFamily.bold,
     fontSize: 19,
@@ -587,6 +722,11 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     borderWidth: 1,
     gap: 4,
+  },
+  segmentedBarDesktop: {
+    marginHorizontal: 0,
+    marginBottom: 0,
+    width: 310,
   },
   segmentPill: {
     flex: 1,

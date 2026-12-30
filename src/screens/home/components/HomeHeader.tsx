@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Image } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, Image, Platform, useWindowDimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { FontFamily, Spacing } from '../../../theme';
 import type { ProfileRow } from '../../../types/database';
@@ -33,45 +33,74 @@ export const HomeHeader = React.memo(function HomeHeader({
   onPressLogo,
 }: HomeHeaderProps) {
   const glass = useGlassTokens();
+  const { width } = useWindowDimensions();
+  const isDesktopWeb = Platform.OS === 'web' && width >= 960;
   const avatarUrl = profile?.avatar_url;
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, isDesktopWeb && styles.containerDesktop]}>
       <View style={styles.topRow}>
-        {/* Top Left: FORAY logo + wordmark + current user location below */}
+        {/* Top Left: logo + location on mobile; sleek greeting + location pill on desktop web */}
         <View style={styles.brandCol}>
-          <TouchableOpacity
-            onPress={onPressLogo}
-            disabled={!onPressLogo}
-            activeOpacity={0.78}
-            style={styles.brandRow}
-            accessibilityRole="button"
-            accessibilityLabel="FORAY home"
-          >
-            <ForayEmblem size={30} style={styles.emblem} />
-            <Text style={[styles.wordmark, { color: glass.textPrimary }]} numberOfLines={1}>
-              FORAY<Text style={styles.wordmarkDot}>.</Text>
-            </Text>
-          </TouchableOpacity>
+          {isDesktopWeb ? (
+            <View style={styles.desktopGreetingRow}>
+              <Text style={[styles.desktopTitle, { color: glass.textPrimary }]}>
+                Home
+              </Text>
+              <TouchableOpacity
+                onPress={onPressLocation}
+                disabled={!onPressLocation}
+                activeOpacity={0.75}
+                style={styles.desktopLocationPill}
+                accessibilityRole="button"
+                accessibilityLabel={`Current location ${currentCity || 'Bengaluru'}. Tap to change location`}
+              >
+                <Ionicons name="location-sharp" size={13} color={FORAY_GREEN} />
+                <Text
+                  style={[styles.locationText, { color: glass.textSecondary }]}
+                  numberOfLines={1}
+                >
+                  {currentCity || 'Bengaluru'}
+                </Text>
+                <Ionicons name="chevron-down" size={13} color={glass.textMuted} />
+              </TouchableOpacity>
+            </View>
+          ) : (
+            <>
+              <TouchableOpacity
+                onPress={onPressLogo}
+                disabled={!onPressLogo}
+                activeOpacity={0.78}
+                style={styles.brandRow}
+                accessibilityRole="button"
+                accessibilityLabel="FORAY home"
+              >
+                <ForayEmblem size={30} style={styles.emblem} />
+                <Text style={[styles.wordmark, { color: glass.textPrimary }]} numberOfLines={1}>
+                  FORAY<Text style={styles.wordmarkDot}>.</Text>
+                </Text>
+              </TouchableOpacity>
 
-          <TouchableOpacity
-            onPress={onPressLocation}
-            disabled={!onPressLocation}
-            activeOpacity={0.75}
-            hitSlop={{ top: 6, bottom: 8, left: 4, right: 12 }}
-            style={styles.locationRow}
-            accessibilityRole="button"
-            accessibilityLabel={`Current location ${currentCity || 'Bengaluru'}. Tap to change location`}
-          >
-            <Ionicons name="location-sharp" size={14} color={FORAY_GREEN} />
-            <Text
-              style={[styles.locationText, { color: glass.textSecondary }]}
-              numberOfLines={1}
-            >
-              {currentCity || 'Bengaluru'}
-            </Text>
-            <Ionicons name="chevron-down" size={14} color={glass.textMuted} />
-          </TouchableOpacity>
+              <TouchableOpacity
+                onPress={onPressLocation}
+                disabled={!onPressLocation}
+                activeOpacity={0.75}
+                hitSlop={{ top: 6, bottom: 8, left: 4, right: 12 }}
+                style={styles.locationRow}
+                accessibilityRole="button"
+                accessibilityLabel={`Current location ${currentCity || 'Bengaluru'}. Tap to change location`}
+              >
+                <Ionicons name="location-sharp" size={14} color={FORAY_GREEN} />
+                <Text
+                  style={[styles.locationText, { color: glass.textSecondary }]}
+                  numberOfLines={1}
+                >
+                  {currentCity || 'Bengaluru'}
+                </Text>
+                <Ionicons name="chevron-down" size={14} color={glass.textMuted} />
+              </TouchableOpacity>
+            </>
+          )}
         </View>
 
         {/* Top Right: Notification Bell with green unread dot + Circular User Avatar */}
@@ -126,6 +155,32 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing[4],
     paddingTop: Spacing[2],
     paddingBottom: Spacing[2],
+  },
+  containerDesktop: {
+    paddingHorizontal: 0,
+    paddingTop: 12,
+    paddingBottom: 10,
+  },
+  desktopGreetingRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 14,
+  },
+  desktopTitle: {
+    fontFamily: FontFamily.extraBold,
+    fontSize: 30,
+    letterSpacing: -0.8,
+  },
+  desktopLocationPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 999,
+    backgroundColor: '#111318',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.08)',
   },
   topRow: {
     flexDirection: 'row',

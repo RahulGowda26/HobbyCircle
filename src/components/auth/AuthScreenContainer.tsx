@@ -11,6 +11,7 @@ import {
   TouchableWithoutFeedback,
   Keyboard,
   StatusBar,
+  useWindowDimensions,
   type StyleProp,
   type ViewStyle,
 } from 'react-native';
@@ -30,13 +31,15 @@ export function AuthScreenContainer({
   scrollEnabled = true,
 }: AuthScreenContainerProps) {
   const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
+  const isWideWeb = Platform.OS === 'web' && width >= 640;
 
   return (
     <View style={[styles.container, style]}>
       <StatusBar barStyle="light-content" backgroundColor="#000000" />
       <KeyboardAvoidingView
         style={styles.keyboardAvoid}
-        behavior="padding"
+        behavior={Platform.OS === 'web' ? undefined : 'padding'}
         keyboardVerticalOffset={0}
       >
         <ScrollView
@@ -44,9 +47,10 @@ export function AuthScreenContainer({
           contentContainerStyle={[
             styles.scrollContent,
             {
-              paddingTop: insets.top + 8,
-              paddingBottom: insets.bottom + 24,
+              paddingTop: isWideWeb ? 48 : insets.top + 8,
+              paddingBottom: isWideWeb ? 48 : insets.bottom + 24,
             },
+            isWideWeb && styles.webScrollContent,
             contentContainerStyle,
           ]}
           keyboardShouldPersistTaps="handled"
@@ -54,7 +58,11 @@ export function AuthScreenContainer({
           showsVerticalScrollIndicator={false}
           scrollEnabled={scrollEnabled}
         >
-          {children}
+          {isWideWeb ? (
+            <View style={styles.webCard}>{children}</View>
+          ) : (
+            children
+          )}
         </ScrollView>
       </KeyboardAvoidingView>
     </View>
@@ -75,5 +83,20 @@ const styles = StyleSheet.create({
   scrollContent: {
     flexGrow: 1,
     paddingHorizontal: 24,
+  },
+  webScrollContent: {
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: 24,
+  },
+  webCard: {
+    width: '100%',
+    maxWidth: 460,
+    backgroundColor: '#0A0C10',
+    borderRadius: 24,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.08)',
+    paddingHorizontal: 32,
+    paddingVertical: 32,
   },
 });

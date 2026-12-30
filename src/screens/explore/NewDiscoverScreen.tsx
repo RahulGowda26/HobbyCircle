@@ -38,6 +38,7 @@ interface DestinationConfig {
   subtitle: string;
   ctaLabel: string;
   imageSource: ImageSourcePropType;
+  objectPosition: string;
   accessibilityLabel: string;
 }
 
@@ -48,6 +49,7 @@ const DISCOVER_DESTINATIONS: DestinationConfig[] = [
     subtitle: 'Sessions, games, and workshops happening around you',
     ctaLabel: 'Explore Activities',
     imageSource: require('../../../assets/discover/activities.jpg'),
+    objectPosition: 'center 30%',
     accessibilityLabel: 'Explore Activities',
   },
   {
@@ -56,6 +58,7 @@ const DISCOVER_DESTINATIONS: DestinationConfig[] = [
     subtitle: 'Local clubs, crews, and interest groups to belong to',
     ctaLabel: 'Explore Communities',
     imageSource: require('../../../assets/discover/communities.jpg'),
+    objectPosition: 'center 35%',
     accessibilityLabel: 'Explore Communities',
   },
   {
@@ -64,6 +67,7 @@ const DISCOVER_DESTINATIONS: DestinationConfig[] = [
     subtitle: 'Connect with people who share your hobbies and pace',
     ctaLabel: 'Explore People',
     imageSource: require('../../../assets/discover/people.jpg'),
+    objectPosition: 'center 25%',
     accessibilityLabel: 'Explore People',
   },
 ];
@@ -80,6 +84,7 @@ export function NewDiscoverScreen() {
   const [initialSearchQuery, setInitialSearchQuery] = useState('');
 
   const isTabletOrLandscape = width >= 768 || width > height;
+  const isDesktopWeb = Platform.OS === 'web' && width >= 960;
   const topInset = Math.max(insets.top, Platform.OS === 'android' ? StatusBar.currentHeight ?? 24 : 0);
 
   // Handle deep-link or tab navigation parameters (e.g. from Home CTAs)
@@ -136,17 +141,31 @@ export function NewDiscoverScreen() {
     [navigation, user?.id]
   );
 
-  const cardHeight = isTabletOrLandscape
-    ? Math.max(280, Math.min(420, height * 0.56))
-    : Math.max(210, Math.min(270, (height - topInset - 180) / 3));
+  const cardHeight = isDesktopWeb
+    ? Math.max(380, Math.min(500, height * 0.62))
+    : isTabletOrLandscape
+      ? Math.max(280, Math.min(420, height * 0.56))
+      : Math.max(210, Math.min(270, (height - topInset - 180) / 3));
 
   return (
     <View style={[styles.root, { backgroundColor: glass.canvasBg, paddingTop: topInset }]}>
       <StatusBar barStyle={glass.statusBarStyle} />
 
+      <View style={[styles.innerWrap, isDesktopWeb && styles.desktopInnerWrap]}>
       {/* Minimal Header: Discover title + compact universal search icon */}
-      <View style={styles.header}>
-        <Text style={[styles.headerTitle, { color: glass.textPrimary }]}>Discover</Text>
+      <View style={[styles.header, isDesktopWeb && styles.headerDesktop]}>
+        <View>
+          {isDesktopWeb && <Text style={styles.desktopEyebrow}>EXPLORE NEARBY</Text>}
+          <Text
+            style={[
+              styles.headerTitle,
+              { color: glass.textPrimary },
+              isDesktopWeb && styles.headerTitleDesktop,
+            ]}
+          >
+            Discover
+          </Text>
+        </View>
         <GlassSurface
           level="control"
           borderRadius={20}
@@ -154,11 +173,16 @@ export function NewDiscoverScreen() {
             setInitialSearchQuery('');
             setIsSearchOpen(true);
           }}
-          style={styles.searchIconBtn}
-          contentStyle={styles.searchIconBtnInner}
+          style={[styles.searchIconBtn, isDesktopWeb && styles.searchBtnDesktop]}
+          contentStyle={[styles.searchIconBtnInner, isDesktopWeb && styles.searchBtnDesktopInner]}
           accessibilityLabel="Open universal search"
         >
-          <Ionicons name="search-outline" size={20} color={glass.textPrimary} />
+          <Ionicons name="search-outline" size={isDesktopWeb ? 17 : 20} color={glass.textPrimary} />
+          {isDesktopWeb && (
+            <Text style={[styles.searchBtnDesktopText, { color: glass.textSecondary }]}>
+              Search activities, clubs, people...
+            </Text>
+          )}
         </GlassSurface>
       </View>
 
@@ -168,7 +192,8 @@ export function NewDiscoverScreen() {
         contentContainerStyle={[
           styles.scrollContent,
           isTabletOrLandscape && styles.scrollContentGrid,
-          { paddingBottom: getBottomScrollPadding(insets.bottom) },
+          isDesktopWeb && styles.scrollContentDesktop,
+          { paddingBottom: isDesktopWeb ? 48 : getBottomScrollPadding(insets.bottom) },
         ]}
         showsVerticalScrollIndicator={false}
       >
@@ -190,17 +215,25 @@ export function NewDiscoverScreen() {
           >
             <Image
               source={dest.imageSource}
-              style={StyleSheet.absoluteFill}
+              style={[
+                styles.cardBgImage,
+                Platform.OS === 'web' &&
+                  ({
+                    objectFit: 'cover',
+                    objectPosition: dest.objectPosition,
+                  } as any),
+              ]}
               resizeMode="cover"
             />
-            {/* Subtle editorial readability scrim */}
+            {/* Light bottom-only readability scrim so subjects stay bright and clear */}
             <LinearGradient
               colors={[
+                'rgba(0, 0, 0, 0)',
                 'rgba(0, 0, 0, 0.08)',
-                'rgba(0, 0, 0, 0.44)',
-                'rgba(0, 0, 0, 0.88)',
+                'rgba(0, 0, 0, 0.62)',
+                'rgba(0, 0, 0, 0.92)',
               ]}
-              locations={[0, 0.48, 1]}
+              locations={[0, 0.48, 0.76, 1]}
               style={StyleSheet.absoluteFill}
             />
 
@@ -217,6 +250,7 @@ export function NewDiscoverScreen() {
           </TouchableOpacity>
         ))}
       </ScrollView>
+      </View>
 
       {/* Full-Screen Universal Search */}
       <UniversalSearchModal
@@ -243,6 +277,23 @@ const styles = StyleSheet.create({
   root: {
     flex: 1,
   },
+  innerWrap: {
+    flex: 1,
+    width: '100%',
+  },
+  desktopInnerWrap: {
+    maxWidth: 1180,
+    alignSelf: 'center',
+    paddingHorizontal: 36,
+    paddingTop: 28,
+  },
+  desktopEyebrow: {
+    fontFamily: FontFamily.semiBold,
+    fontSize: 11,
+    letterSpacing: 1.4,
+    color: '#E5C49A',
+    marginBottom: 4,
+  },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -251,19 +302,42 @@ const styles = StyleSheet.create({
     paddingTop: 12,
     paddingBottom: 14,
   },
+  headerDesktop: {
+    paddingHorizontal: 0,
+    paddingTop: 0,
+    paddingBottom: 24,
+  },
   headerTitle: {
     fontFamily: FontFamily.extraBold,
     fontSize: 30,
     letterSpacing: -0.8,
   },
+  headerTitleDesktop: {
+    fontSize: 36,
+    letterSpacing: -1,
+  },
   searchIconBtn: {
     width: 42,
+    height: 42,
+  },
+  searchBtnDesktop: {
+    width: 300,
     height: 42,
   },
   searchIconBtnInner: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  searchBtnDesktopInner: {
+    flexDirection: 'row',
+    justifyContent: 'flex-start',
+    paddingHorizontal: 14,
+    gap: 10,
+  },
+  searchBtnDesktopText: {
+    fontFamily: FontFamily.regular,
+    fontSize: 13.5,
   },
   scroll: {
     flex: 1,
@@ -276,6 +350,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
   },
+  scrollContentDesktop: {
+    paddingHorizontal: 0,
+    gap: 20,
+  },
   destinationCard: {
     width: '100%',
     borderRadius: 20,
@@ -286,6 +364,15 @@ const styles = StyleSheet.create({
   destinationCardGrid: {
     flex: 1,
     minWidth: 260,
+  },
+  cardBgImage: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    width: '100%',
+    height: '100%',
   },
   cardOverlayContent: {
     paddingHorizontal: 20,

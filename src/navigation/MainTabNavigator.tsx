@@ -2,7 +2,7 @@
 // Tabs: Home, Discover, Create (center FAB), Chat, Profile
 
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Platform } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, Platform, useWindowDimensions } from 'react-native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -20,6 +20,7 @@ import { CreateOptionsModal } from '../components/modals/CreateOptionsModal';
 import { CreateHubModal } from '../screens/create/CreateHubModal';
 import { CreateOverlayModal } from '../components/navigation/CreateOverlayModal';
 import { GlassmorphicTabBar } from '../components/navigation/GlassmorphicTabBar';
+import { DesktopSidebar, DESKTOP_SIDEBAR_WIDTH } from '../components/web/DesktopSidebar';
 import { CreatePostModal } from '../screens/profile/CreatePostModal';
 import { CreateTaskModal } from '../screens/tasks/CreateTaskModal';
 import { PlanWithFriendsFlowModal } from '../screens/tracker/PlanWithFriendsFlowModal';
@@ -62,6 +63,8 @@ const TAB_LABELS: Record<string, string> = {
 
 export function MainTabNavigator() {
   const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
+  const isDesktopWeb = Platform.OS === 'web' && width >= 960;
   const navigation = useNavigation<any>();
   const { user } = useAuth();
   const totalUnreadMessages = useUnreadMessageCount();
@@ -166,22 +169,41 @@ export function MainTabNavigator() {
       headerShown: false,
       freezeOnBlur: true,
       lazy: true,
-      sceneStyle: { backgroundColor: '#05070A' },
-      tabBarStyle: {
-        position: 'absolute' as const,
-        borderTopWidth: 0,
-        backgroundColor: 'transparent',
-        elevation: 0,
-      },
+      tabBarPosition: (isDesktopWeb ? 'left' : 'bottom') as 'left' | 'bottom',
+      sceneStyle: isDesktopWeb
+        ? { backgroundColor: '#000000' }
+        : { backgroundColor: '#05070A' },
+      tabBarStyle: isDesktopWeb
+        ? {
+            borderTopWidth: 0,
+            backgroundColor: '#07080B',
+            elevation: 0,
+          }
+        : {
+            position: 'absolute' as const,
+            borderTopWidth: 0,
+            backgroundColor: 'transparent',
+            elevation: 0,
+          },
     }),
-    []
+    [isDesktopWeb]
   );
 
   return (
     <>
       <Tab.Navigator
         screenOptions={screenOptions}
-        tabBar={(props) => <GlassmorphicTabBar {...props} />}
+        tabBar={(props) =>
+          isDesktopWeb ? (
+            <DesktopSidebar
+              {...props}
+              unreadCount={totalUnreadMessages}
+              onCreatePress={handleCreatePress}
+            />
+          ) : (
+            <GlassmorphicTabBar {...props} />
+          )
+        }
       >
         <Tab.Screen name="HomeTab" component={HomeScreen} />
         <Tab.Screen

@@ -17,7 +17,9 @@ import {
   Modal,
   StatusBar,
   Platform,
+  useWindowDimensions,
 } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
@@ -92,6 +94,8 @@ function formatAvailabilitySummary(slots: UserAvailabilityRow[]): string {
 
 export function ProfileScreen() {
   const insets = useSafeAreaInsets();
+  const { width: viewportWidth } = useWindowDimensions();
+  const isDesktopWeb = Platform.OS === 'web' && viewportWidth >= 960;
   const navigation = useNavigation<any>();
   const { user } = useAuth();
   const glass = useGlassTokens();
@@ -284,13 +288,370 @@ export function ProfileScreen() {
     [hobbies]
   );
 
+  const avatarUrl = getCanonicalAvatarUrl(profile);
+
+  const journeySection = (
+    <View style={[styles.sectionBlock, isDesktopWeb && styles.desktopSection]}>
+      <Text style={[styles.sectionTitle, { color: glass.textPrimary }]}>Your FORAY Journey</Text>
+      <ProfileJourneyMetrics
+        metrics={[
+          {
+            key: 'completed',
+            label: 'Completed',
+            value: completedActivities.length,
+            icon: 'checkmark-done-outline',
+            onPress: () => setIsAllActivitiesModalVisible(true),
+          },
+          {
+            key: 'communities',
+            label: 'Communities',
+            value: communities.length,
+            icon: 'people-outline',
+            onPress: () => setIsAllCommunitiesModalVisible(true),
+          },
+          {
+            key: 'connections',
+            label: 'Connections',
+            value: connections.length,
+            icon: 'person-add-outline',
+            onPress: () => setIsConnectionsModalVisible(true),
+          },
+        ]}
+      />
+
+      {/* Progression & Reputation Card */}
+      <GlassSurface
+        level="secondary"
+        borderRadius={16}
+        onPress={() =>
+          navigation.navigate('ReputationDetail', {
+            entityType: 'participant',
+            entityId: user?.id,
+          })
+        }
+        activeOpacity={0.85}
+        style={styles.progressionCard}
+        contentStyle={styles.progressionInner}
+      >
+        <View style={styles.progressionTop}>
+          <View>
+            <Text style={[styles.progressionLevel, { color: glass.textPrimary }]}>
+              Level {userLevel}
+            </Text>
+            <Text style={[styles.progressionMeta, { color: glass.textSecondary }]}>
+              {userXP.toLocaleString()} XP · Reputation {reputationScore}/100
+              {streakData && streakData.current_streak_weeks > 0
+                ? ` · ${streakData.current_streak_weeks}w streak`
+                : ''}
+            </Text>
+          </View>
+          <Ionicons name="chevron-forward" size={18} color={glass.textMuted} />
+        </View>
+        <View style={[styles.progressTrack, { backgroundColor: glass.pillTint }]}>
+          <View
+            style={[
+              styles.progressFill,
+              {
+                width: `${Math.max(4, levelProgressPct)}%`,
+                backgroundColor: glass.controlActiveBg,
+              },
+            ]}
+          />
+        </View>
+      </GlassSurface>
+    </View>
+  );
+
+  const interestsSection = (
+    <View style={[styles.sectionBlockNoPad, isDesktopWeb && styles.desktopSection]}>
+      <View style={[styles.sectionHeader, isDesktopWeb && styles.desktopSectionHeader]}>
+        <Text style={[styles.sectionTitle, { color: glass.textPrimary }]}>Interests</Text>
+        <TouchableOpacity onPress={() => setIsHobbiesModalVisible(true)}>
+          <Text style={[styles.sectionAction, { color: glass.textSecondary }]}>Edit</Text>
+        </TouchableOpacity>
+      </View>
+
+      {interestTiles.length > 0 ? (
+        <ProfileInterestTiles
+          items={interestTiles}
+          onPressItem={(item) =>
+            navigation.navigate('DiscoverTab', {
+              initialDestination: 'activities',
+              filterCategory: item.name,
+            })
+          }
+        />
+      ) : (
+        <View style={isDesktopWeb ? undefined : { paddingHorizontal: 16 }}>
+          <GlassSurface
+            level="secondary"
+            borderRadius={16}
+            onPress={() => setIsHobbiesModalVisible(true)}
+            contentStyle={styles.emptyInline}
+          >
+            <Text style={[styles.emptyInlineTitle, { color: glass.textPrimary }]}>
+              Add your interests
+            </Text>
+            <Text style={[styles.emptyInlineSub, { color: glass.textSecondary }]}>
+              Choose hobbies to personalise activities, communities, and people you meet.
+            </Text>
+          </GlassSurface>
+        </View>
+      )}
+    </View>
+  );
+
+  const momentsSection = (
+    <View style={[styles.sectionBlock, isDesktopWeb && styles.desktopSection]}>
+      <View style={styles.sectionHeaderNoPad}>
+        <Text style={[styles.sectionTitle, { color: glass.textPrimary }]}>Moments</Text>
+        <View style={styles.headerActionPair}>
+          {posts.length > 0 && (
+            <TouchableOpacity onPress={() => setIsAllPostsModalVisible(true)}>
+              <Text style={[styles.sectionAction, { color: glass.textSecondary }]}>View all</Text>
+            </TouchableOpacity>
+          )}
+          <TouchableOpacity onPress={() => setIsCreatePostModalVisible(true)}>
+            <Text style={[styles.sectionAction, { color: glass.textPrimary }]}>+ Add</Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+
+      <ProfileMomentsGrid
+        posts={posts}
+        isLoading={isLoading}
+        emptyTitle="No moments yet"
+        emptySubtitle="Share experiences that make your FORAY journey yours."
+        actionLabel="Share Moment"
+        onPressAction={() => setIsCreatePostModalVisible(true)}
+        onPressPost={(post) => setSelectedPost(post)}
+      />
+    </View>
+  );
+
+  const historySection = (
+    <View style={[styles.sectionBlock, isDesktopWeb && styles.desktopSection]}>
+      <View style={styles.sectionHeaderNoPad}>
+        <Text style={[styles.sectionTitle, { color: glass.textPrimary }]}>Activity History</Text>
+        <View style={styles.headerActionPair}>
+          <TouchableOpacity onPress={() => navigation.navigate('HobbyHistory')}>
+            <Text style={[styles.sectionAction, { color: glass.textSecondary }]}>
+              Tracking log
+            </Text>
+          </TouchableOpacity>
+          <TouchableOpacity onPress={() => setIsAllActivitiesModalVisible(true)}>
+            <Text style={[styles.sectionAction, { color: glass.textSecondary }]}>View all</Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+
+      {recentHistory.length === 0 ? (
+        <GlassSurface level="secondary" borderRadius={16} contentStyle={styles.emptyInline}>
+          <Text style={[styles.emptyInlineTitle, { color: glass.textPrimary }]}>
+            No activity history yet
+          </Text>
+          <Text style={[styles.emptyInlineSub, { color: glass.textSecondary }]}>
+            Sessions you host or join will be recorded here.
+          </Text>
+        </GlassSurface>
+      ) : (
+        <View style={styles.stackGap}>
+          {recentHistory.slice(0, 4).map((act) => {
+            const isEnded = isActivityEnded(act);
+            const isHost = Boolean(user?.id && act.creator_id === user.id);
+            const statusLabel = isEnded ? 'Completed' : isHost ? 'Hosting' : 'Upcoming';
+            const photo = act.photo_url || getHobbyImageUrl(act.hobby?.name, act.title);
+            return (
+              <GlassSurface
+                key={act.id}
+                level="primary"
+                borderRadius={14}
+                onPress={() => setSelectedActivity(act)}
+                contentStyle={styles.historyRow}
+              >
+                <Image
+                  source={{ uri: photo }}
+                  style={[styles.historyThumb, { backgroundColor: glass.mediaPlaceholderBg }]}
+                  resizeMode="cover"
+                />
+                <View style={{ flex: 1, gap: 2 }}>
+                  <Text style={[styles.historyTitle, { color: glass.textPrimary }]} numberOfLines={1}>
+                    {act.title}
+                  </Text>
+                  <Text style={[styles.historyMeta, { color: glass.textSecondary }]} numberOfLines={1}>
+                    {formatActivitySchedule(act.scheduled_at)} · {act.location_name || 'Venue'}
+                  </Text>
+                </View>
+                <View style={[styles.statusBadge, { backgroundColor: glass.pillTint }]}>
+                  <Text style={[styles.statusBadgeText, { color: glass.textPrimary }]}>
+                    {statusLabel}
+                  </Text>
+                </View>
+              </GlassSurface>
+            );
+          })}
+        </View>
+      )}
+    </View>
+  );
+
+  const communitiesSection = (
+    <View style={[styles.sectionBlock, isDesktopWeb && styles.desktopSection]}>
+      <View style={styles.sectionHeaderNoPad}>
+        <Text style={[styles.sectionTitle, { color: glass.textPrimary }]}>Communities</Text>
+        {communities.length > 0 && (
+          <TouchableOpacity onPress={() => setIsAllCommunitiesModalVisible(true)}>
+            <Text style={[styles.sectionAction, { color: glass.textSecondary }]}>View all</Text>
+          </TouchableOpacity>
+        )}
+      </View>
+
+      {communities.length > 0 ? (
+        <ProfileCommunityLogosList
+          communities={communities.slice(0, 4)}
+          onPressCommunity={(comm) =>
+            navigation.navigate('CommunityDetail', { communityId: comm.id })
+          }
+        />
+      ) : (
+        <GlassSurface
+          level="secondary"
+          borderRadius={16}
+          onPress={() =>
+            navigation.navigate('DiscoverTab', { initialDestination: 'communities' })
+          }
+          contentStyle={styles.emptyInline}
+        >
+          <Text style={[styles.emptyInlineTitle, { color: glass.textPrimary }]}>
+            No communities joined
+          </Text>
+          <Text style={[styles.emptyInlineSub, { color: glass.textSecondary }]}>
+            Explore local hobby communities on Discover.
+          </Text>
+        </GlassSurface>
+      )}
+    </View>
+  );
+
+  const connectionsSection = (
+    <View style={[styles.sectionBlockNoPad, isDesktopWeb && styles.desktopSection]}>
+      <View style={[styles.sectionHeader, isDesktopWeb && styles.desktopSectionHeader]}>
+        <Text style={[styles.sectionTitle, { color: glass.textPrimary }]}>Connections</Text>
+        <TouchableOpacity onPress={() => setIsConnectionsModalVisible(true)}>
+          <Text style={[styles.sectionAction, { color: glass.textSecondary }]}>View all</Text>
+        </TouchableOpacity>
+      </View>
+
+      {connections.length > 0 ? (
+        <ProfileConnectionsPreview
+          connections={connections.slice(0, 10)}
+          onPressPerson={(person) =>
+            navigation.navigate('PersonProfile', { userId: person.id })
+          }
+        />
+      ) : (
+        <View style={isDesktopWeb ? undefined : { paddingHorizontal: 16 }}>
+          <GlassSurface
+            level="secondary"
+            borderRadius={16}
+            onPress={() => navigation.navigate('PeopleHome')}
+            contentStyle={styles.emptyInline}
+          >
+            <Text style={[styles.emptyInlineTitle, { color: glass.textPrimary }]}>
+              No connections yet
+            </Text>
+            <Text style={[styles.emptyInlineSub, { color: glass.textSecondary }]}>
+              Meet people who share your interests on People Discovery.
+            </Text>
+          </GlassSurface>
+        </View>
+      )}
+    </View>
+  );
+
+  const managementSection = (
+    <View style={[styles.sectionBlock, isDesktopWeb && styles.desktopSection]}>
+      <Text style={[styles.sectionTitle, { color: glass.textPrimary }]}>Management</Text>
+      <GlassSurface level="primary" borderRadius={16} contentStyle={styles.mgmtList}>
+        {[
+          {
+            icon: 'time-outline' as const,
+            label: 'Availability',
+            sub: formatAvailabilitySummary(availability),
+            onPress: () => setIsAvailabilityModalVisible(true),
+          },
+          {
+            icon: 'bookmark-outline' as const,
+            label: 'Saved Items',
+            sub: `${savedItems.length} saved`,
+            onPress: () => setIsSavedItemsModalVisible(true),
+          },
+          {
+            icon: 'star-outline' as const,
+            label: 'Reviews',
+            sub:
+              ratingSummary && ratingSummary.totalReviews > 0
+                ? `${ratingSummary.averageRating.toFixed(1)} · ${ratingSummary.totalReviews} reviews`
+                : 'No reviews yet',
+            onPress: () => setIsReviewsModalVisible(true),
+          },
+          {
+            icon: 'settings-outline' as const,
+            label: 'Settings & Privacy',
+            sub: `Theme: ${preference}`,
+            onPress: () => setIsSettingsModalVisible(true),
+          },
+          {
+            icon: 'help-circle-outline' as const,
+            label: 'Help & Support',
+            sub: 'Safety & guidelines',
+            onPress: () => setIsHelpModalVisible(true),
+          },
+        ].map((row, idx, arr) => (
+          <TouchableOpacity
+            key={row.label}
+            onPress={row.onPress}
+            activeOpacity={0.75}
+            style={[
+              styles.mgmtRow,
+              idx < arr.length - 1 && {
+                borderBottomWidth: StyleSheet.hairlineWidth,
+                borderBottomColor: glass.divider,
+              },
+            ]}
+          >
+            <Ionicons name={row.icon} size={19} color={glass.textPrimary} />
+            <View style={{ flex: 1 }}>
+              <Text style={[styles.mgmtLabel, { color: glass.textPrimary }]}>{row.label}</Text>
+              <Text style={[styles.mgmtSub, { color: glass.textMuted }]} numberOfLines={1}>
+                {row.sub}
+              </Text>
+            </View>
+            <Ionicons name="chevron-forward" size={16} color={glass.textMuted} />
+          </TouchableOpacity>
+        ))}
+      </GlassSurface>
+
+      <TouchableOpacity
+        onPress={() => void handleLogout()}
+        style={[styles.logoutBtn, { borderColor: glass.borderColor.secondary }]}
+        activeOpacity={0.8}
+      >
+        <Text style={[styles.logoutText, { color: glass.textSecondary }]}>Log Out</Text>
+      </TouchableOpacity>
+    </View>
+  );
+
   return (
     <View style={[styles.root, { backgroundColor: glass.canvasBg }]}>
       <StatusBar barStyle="light-content" translucent backgroundColor="transparent" />
 
       <ScrollView
         style={styles.scroll}
-        contentContainerStyle={{ paddingBottom: getBottomScrollPadding(insets.bottom) }}
+        contentContainerStyle={[
+          isDesktopWeb && styles.desktopScrollContent,
+          { paddingBottom: isDesktopWeb ? 48 : getBottomScrollPadding(insets.bottom) },
+        ]}
         showsVerticalScrollIndicator={false}
         refreshControl={
           <RefreshControl
@@ -303,414 +664,205 @@ export function ProfileScreen() {
           />
         }
       >
-        {/* A. Immersive Cover & Prominent Profile Photo */}
-        <ProfileCoverHero
-          coverUrl={profile?.cover_image_url}
-          avatarUrl={getCanonicalAvatarUrl(profile)}
-          displayName={displayName}
-          topInset={topInset}
-          rightActions={
-            <>
-              <TouchableOpacity
-                onPress={() => setIsEditModalVisible(true)}
-                style={styles.heroPillBtn}
-                activeOpacity={0.85}
-              >
-                <Text style={styles.heroPillText}>Edit Profile</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                onPress={() => void handleShareProfile()}
-                style={styles.heroCircleBtn}
-                accessibilityLabel="Share profile"
-              >
-                <Ionicons name="share-outline" size={18} color="#FFFFFF" />
-              </TouchableOpacity>
-              <TouchableOpacity
-                onPress={() => setIsQrModalVisible(true)}
-                style={styles.heroCircleBtn}
-                accessibilityLabel="Profile QR code"
-              >
-                <Ionicons name="qr-code-outline" size={18} color="#FFFFFF" />
-              </TouchableOpacity>
-              <TouchableOpacity
-                onPress={() => setIsOverflowVisible(true)}
-                style={styles.heroCircleBtn}
-                accessibilityLabel="More profile options"
-              >
-                <Ionicons name="ellipsis-horizontal" size={18} color="#FFFFFF" />
-              </TouchableOpacity>
-            </>
-          }
-        />
-
-        {/* B. Identity Section */}
-        <View style={styles.identitySection}>
-          <View style={styles.nameRow}>
-            <Text style={[styles.displayName, { color: glass.textPrimary }]}>{displayName}</Text>
-            {profile?.is_verified && (
-              <Ionicons name="checkmark-circle" size={18} color={glass.textPrimary} />
-            )}
-          </View>
-          <Text style={[styles.handleText, { color: glass.textSecondary }]}>{displayHandle}</Text>
-
-          {(userLocation?.city || profile?.city) ? (
-            <View style={styles.locationRow}>
-              <Ionicons name="location-outline" size={14} color={glass.textMuted} />
-              <Text style={[styles.locationText, { color: glass.textMuted }]}>
-                {userLocation?.city || profile?.city}
-              </Text>
-            </View>
-          ) : null}
-
-          {profile?.bio ? (
-            <Text style={[styles.bioText, { color: glass.textSecondary }]}>{profile.bio}</Text>
-          ) : null}
-        </View>
-
-        {/* C. Your FORAY Journey */}
-        <View style={styles.sectionBlock}>
-          <Text style={[styles.sectionTitle, { color: glass.textPrimary }]}>Your FORAY Journey</Text>
-          <ProfileJourneyMetrics
-            metrics={[
-              {
-                key: 'completed',
-                label: 'Completed',
-                value: completedActivities.length,
-                icon: 'checkmark-done-outline',
-                onPress: () => setIsAllActivitiesModalVisible(true),
-              },
-              {
-                key: 'communities',
-                label: 'Communities',
-                value: communities.length,
-                icon: 'people-outline',
-                onPress: () => setIsAllCommunitiesModalVisible(true),
-              },
-              {
-                key: 'connections',
-                label: 'Connections',
-                value: connections.length,
-                icon: 'person-add-outline',
-                onPress: () => setIsConnectionsModalVisible(true),
-              },
-            ]}
-          />
-
-          {/* Separate Refined Progression & Reputation Card */}
-          <GlassSurface
-            level="secondary"
-            borderRadius={16}
-            onPress={() =>
-              navigation.navigate('ReputationDetail', {
-                entityType: 'participant',
-                entityId: user?.id,
-              })
-            }
-            activeOpacity={0.85}
-            style={styles.progressionCard}
-            contentStyle={styles.progressionInner}
-          >
-            <View style={styles.progressionTop}>
-              <View>
-                <Text style={[styles.progressionLevel, { color: glass.textPrimary }]}>
-                  Level {userLevel}
-                </Text>
-                <Text style={[styles.progressionMeta, { color: glass.textSecondary }]}>
-                  {userXP.toLocaleString()} XP · Reputation {reputationScore}/100
-                  {streakData && streakData.current_streak_weeks > 0
-                    ? ` · ${streakData.current_streak_weeks}w streak`
-                    : ''}
-                </Text>
+        {isDesktopWeb ? (
+          <>
+            {/* Compact Editorial Desktop Profile Header Card */}
+            <View style={styles.desktopHeroCard}>
+              <View style={styles.desktopBanner}>
+                {profile?.cover_image_url ? (
+                  <Image
+                    source={{ uri: profile.cover_image_url }}
+                    style={styles.desktopBannerImg}
+                    resizeMode="cover"
+                  />
+                ) : (
+                  <LinearGradient
+                    colors={['#1C2029', '#11141B', '#0C0E13']}
+                    start={{ x: 0, y: 0 }}
+                    end={{ x: 1, y: 1 }}
+                    style={StyleSheet.absoluteFill}
+                  />
+                )}
+                <LinearGradient
+                  colors={['rgba(12,14,19,0.05)', 'rgba(12,14,19,0.65)']}
+                  style={StyleSheet.absoluteFill}
+                />
               </View>
-              <Ionicons name="chevron-forward" size={18} color={glass.textMuted} />
-            </View>
-            <View style={[styles.progressTrack, { backgroundColor: glass.pillTint }]}>
-              <View
-                style={[
-                  styles.progressFill,
-                  {
-                    width: `${Math.max(4, levelProgressPct)}%`,
-                    backgroundColor: glass.controlActiveBg,
-                  },
-                ]}
-              />
-            </View>
-          </GlassSurface>
-        </View>
 
-        {/* D. Interests */}
-        <View style={styles.sectionBlockNoPad}>
-          <View style={styles.sectionHeader}>
-            <Text style={[styles.sectionTitle, { color: glass.textPrimary }]}>Interests</Text>
-            <TouchableOpacity onPress={() => setIsHobbiesModalVisible(true)}>
-              <Text style={[styles.sectionAction, { color: glass.textSecondary }]}>Edit</Text>
-            </TouchableOpacity>
-          </View>
-
-          {interestTiles.length > 0 ? (
-            <ProfileInterestTiles
-              items={interestTiles}
-              onPressItem={(item) =>
-                navigation.navigate('DiscoverTab', {
-                  initialDestination: 'activities',
-                  filterCategory: item.name,
-                })
-              }
-            />
-          ) : (
-            <View style={{ paddingHorizontal: 16 }}>
-              <GlassSurface
-                level="secondary"
-                borderRadius={16}
-                onPress={() => setIsHobbiesModalVisible(true)}
-                contentStyle={styles.emptyInline}
-              >
-                <Text style={[styles.emptyInlineTitle, { color: glass.textPrimary }]}>
-                  Add your interests
-                </Text>
-                <Text style={[styles.emptyInlineSub, { color: glass.textSecondary }]}>
-                  Choose hobbies to personalise activities, communities, and people you meet.
-                </Text>
-              </GlassSurface>
-            </View>
-          )}
-        </View>
-
-        {/* E. Moments */}
-        <View style={styles.sectionBlock}>
-          <View style={styles.sectionHeaderNoPad}>
-            <Text style={[styles.sectionTitle, { color: glass.textPrimary }]}>Moments</Text>
-            <View style={styles.headerActionPair}>
-              {posts.length > 0 && (
-                <TouchableOpacity onPress={() => setIsAllPostsModalVisible(true)}>
-                  <Text style={[styles.sectionAction, { color: glass.textSecondary }]}>View all</Text>
-                </TouchableOpacity>
-              )}
-              <TouchableOpacity onPress={() => setIsCreatePostModalVisible(true)}>
-                <Text style={[styles.sectionAction, { color: glass.textPrimary }]}>+ Add</Text>
-              </TouchableOpacity>
-            </View>
-          </View>
-
-          <ProfileMomentsGrid
-            posts={posts}
-            isLoading={isLoading}
-            emptyTitle="No moments yet"
-            emptySubtitle="Share experiences that make your FORAY journey yours."
-            actionLabel="Share Moment"
-            onPressAction={() => setIsCreatePostModalVisible(true)}
-            onPressPost={(post) => setSelectedPost(post)}
-          />
-        </View>
-
-        {/* F. Activity History */}
-        <View style={styles.sectionBlock}>
-          <View style={styles.sectionHeaderNoPad}>
-            <Text style={[styles.sectionTitle, { color: glass.textPrimary }]}>Activity History</Text>
-            <View style={styles.headerActionPair}>
-              <TouchableOpacity onPress={() => navigation.navigate('HobbyHistory')}>
-                <Text style={[styles.sectionAction, { color: glass.textSecondary }]}>
-                  Tracking log
-                </Text>
-              </TouchableOpacity>
-              <TouchableOpacity onPress={() => setIsAllActivitiesModalVisible(true)}>
-                <Text style={[styles.sectionAction, { color: glass.textSecondary }]}>View all</Text>
-              </TouchableOpacity>
-            </View>
-          </View>
-
-          {recentHistory.length === 0 ? (
-            <GlassSurface level="secondary" borderRadius={16} contentStyle={styles.emptyInline}>
-              <Text style={[styles.emptyInlineTitle, { color: glass.textPrimary }]}>
-                No activity history yet
-              </Text>
-              <Text style={[styles.emptyInlineSub, { color: glass.textSecondary }]}>
-                Sessions you host or join will be recorded here.
-              </Text>
-            </GlassSurface>
-          ) : (
-            <View style={styles.stackGap}>
-              {recentHistory.slice(0, 4).map((act) => {
-                const isEnded = isActivityEnded(act);
-                const isHost = Boolean(user?.id && act.creator_id === user.id);
-                const statusLabel = isEnded ? 'Completed' : isHost ? 'Hosting' : 'Upcoming';
-                const photo = act.photo_url || getHobbyImageUrl(act.hobby?.name, act.title);
-                return (
-                  <GlassSurface
-                    key={act.id}
-                    level="primary"
-                    borderRadius={14}
-                    onPress={() => setSelectedActivity(act)}
-                    contentStyle={styles.historyRow}
-                  >
+              <View style={styles.desktopHeroBody}>
+                <View style={styles.desktopAvatarWrap}>
+                  {avatarUrl ? (
                     <Image
-                      source={{ uri: photo }}
-                      style={[styles.historyThumb, { backgroundColor: glass.mediaPlaceholderBg }]}
+                      source={{ uri: avatarUrl }}
+                      style={styles.desktopAvatarImg}
                       resizeMode="cover"
                     />
-                    <View style={{ flex: 1, gap: 2 }}>
-                      <Text style={[styles.historyTitle, { color: glass.textPrimary }]} numberOfLines={1}>
-                        {act.title}
-                      </Text>
-                      <Text style={[styles.historyMeta, { color: glass.textSecondary }]} numberOfLines={1}>
-                        {formatActivitySchedule(act.scheduled_at)} · {act.location_name || 'Venue'}
+                  ) : (
+                    <View style={styles.desktopAvatarFallback}>
+                      <Text style={styles.desktopAvatarInitial}>
+                        {(displayName.trim()[0] || 'F').toUpperCase()}
                       </Text>
                     </View>
-                    <View style={[styles.statusBadge, { backgroundColor: glass.pillTint }]}>
-                      <Text style={[styles.statusBadgeText, { color: glass.textPrimary }]}>
-                        {statusLabel}
-                      </Text>
-                    </View>
-                  </GlassSurface>
-                );
-              })}
+                  )}
+                </View>
+
+                <View style={styles.desktopIdentityCol}>
+                  <View style={styles.nameRow}>
+                    <Text style={[styles.desktopDisplayName, { color: glass.textPrimary }]}>
+                      {displayName}
+                    </Text>
+                    {profile?.is_verified && (
+                      <Ionicons name="checkmark-circle" size={19} color={glass.textPrimary} />
+                    )}
+                  </View>
+
+                  <View style={styles.desktopMetaRow}>
+                    <Text style={[styles.handleText, { color: glass.textSecondary }]}>
+                      {displayHandle}
+                    </Text>
+                    {(userLocation?.city || profile?.city) ? (
+                      <>
+                        <Text style={[styles.desktopMetaDot, { color: glass.textMuted }]}>·</Text>
+                        <View style={styles.locationRow}>
+                          <Ionicons name="location-outline" size={13} color={glass.textMuted} />
+                          <Text style={[styles.locationText, { color: glass.textMuted }]}>
+                            {userLocation?.city || profile?.city}
+                          </Text>
+                        </View>
+                      </>
+                    ) : null}
+                  </View>
+
+                  {profile?.bio ? (
+                    <Text style={[styles.desktopBioText, { color: glass.textSecondary }]}>
+                      {profile.bio}
+                    </Text>
+                  ) : null}
+                </View>
+
+                <View style={styles.desktopActionsRow}>
+                  <TouchableOpacity
+                    onPress={() => setIsEditModalVisible(true)}
+                    style={styles.desktopPrimaryBtn}
+                    activeOpacity={0.86}
+                  >
+                    <Text style={styles.desktopPrimaryBtnText}>Edit Profile</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    onPress={() => void handleShareProfile()}
+                    style={styles.desktopIconBtn}
+                    accessibilityLabel="Share profile"
+                  >
+                    <Ionicons name="share-outline" size={17} color="#F5F0E8" />
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    onPress={() => setIsQrModalVisible(true)}
+                    style={styles.desktopIconBtn}
+                    accessibilityLabel="Profile QR code"
+                  >
+                    <Ionicons name="qr-code-outline" size={17} color="#F5F0E8" />
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    onPress={() => setIsOverflowVisible(true)}
+                    style={styles.desktopIconBtn}
+                    accessibilityLabel="More profile options"
+                  >
+                    <Ionicons name="ellipsis-horizontal" size={17} color="#F5F0E8" />
+                  </TouchableOpacity>
+                </View>
+              </View>
             </View>
-          )}
-        </View>
 
-        {/* G. Communities */}
-        <View style={styles.sectionBlock}>
-          <View style={styles.sectionHeaderNoPad}>
-            <Text style={[styles.sectionTitle, { color: glass.textPrimary }]}>Communities</Text>
-            {communities.length > 0 && (
-              <TouchableOpacity onPress={() => setIsAllCommunitiesModalVisible(true)}>
-                <Text style={[styles.sectionAction, { color: glass.textSecondary }]}>View all</Text>
-              </TouchableOpacity>
-            )}
-          </View>
-
-          {communities.length > 0 ? (
-            <ProfileCommunityLogosList
-              communities={communities.slice(0, 4)}
-              onPressCommunity={(comm) =>
-                navigation.navigate('CommunityDetail', { communityId: comm.id })
+            {/* Balanced 2-Column Desktop Body */}
+            <View style={styles.desktopColumns}>
+              <View style={styles.desktopLeftCol}>
+                {journeySection}
+                {interestsSection}
+                {managementSection}
+              </View>
+              <View style={styles.desktopRightCol}>
+                {momentsSection}
+                {historySection}
+                {communitiesSection}
+                {connectionsSection}
+              </View>
+            </View>
+          </>
+        ) : (
+          <>
+            {/* A. Immersive Cover & Prominent Profile Photo */}
+            <ProfileCoverHero
+              coverUrl={profile?.cover_image_url}
+              avatarUrl={avatarUrl}
+              displayName={displayName}
+              topInset={topInset}
+              rightActions={
+                <>
+                  <TouchableOpacity
+                    onPress={() => setIsEditModalVisible(true)}
+                    style={styles.heroPillBtn}
+                    activeOpacity={0.85}
+                  >
+                    <Text style={styles.heroPillText}>Edit Profile</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    onPress={() => void handleShareProfile()}
+                    style={styles.heroCircleBtn}
+                    accessibilityLabel="Share profile"
+                  >
+                    <Ionicons name="share-outline" size={18} color="#FFFFFF" />
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    onPress={() => setIsQrModalVisible(true)}
+                    style={styles.heroCircleBtn}
+                    accessibilityLabel="Profile QR code"
+                  >
+                    <Ionicons name="qr-code-outline" size={18} color="#FFFFFF" />
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    onPress={() => setIsOverflowVisible(true)}
+                    style={styles.heroCircleBtn}
+                    accessibilityLabel="More profile options"
+                  >
+                    <Ionicons name="ellipsis-horizontal" size={18} color="#FFFFFF" />
+                  </TouchableOpacity>
+                </>
               }
             />
-          ) : (
-            <GlassSurface
-              level="secondary"
-              borderRadius={16}
-              onPress={() =>
-                navigation.navigate('DiscoverTab', { initialDestination: 'communities' })
-              }
-              contentStyle={styles.emptyInline}
-            >
-              <Text style={[styles.emptyInlineTitle, { color: glass.textPrimary }]}>
-                No communities joined
-              </Text>
-              <Text style={[styles.emptyInlineSub, { color: glass.textSecondary }]}>
-                Explore local hobby communities on Discover.
-              </Text>
-            </GlassSurface>
-          )}
-        </View>
 
-        {/* H. Connections */}
-        <View style={styles.sectionBlockNoPad}>
-          <View style={styles.sectionHeader}>
-            <Text style={[styles.sectionTitle, { color: glass.textPrimary }]}>Connections</Text>
-            <TouchableOpacity onPress={() => setIsConnectionsModalVisible(true)}>
-              <Text style={[styles.sectionAction, { color: glass.textSecondary }]}>View all</Text>
-            </TouchableOpacity>
-          </View>
+            {/* B. Identity Section */}
+            <View style={styles.identitySection}>
+              <View style={styles.nameRow}>
+                <Text style={[styles.displayName, { color: glass.textPrimary }]}>{displayName}</Text>
+                {profile?.is_verified && (
+                  <Ionicons name="checkmark-circle" size={18} color={glass.textPrimary} />
+                )}
+              </View>
+              <Text style={[styles.handleText, { color: glass.textSecondary }]}>{displayHandle}</Text>
 
-          {connections.length > 0 ? (
-            <ProfileConnectionsPreview
-              connections={connections.slice(0, 10)}
-              onPressPerson={(person) =>
-                navigation.navigate('PersonProfile', { userId: person.id })
-              }
-            />
-          ) : (
-            <View style={{ paddingHorizontal: 16 }}>
-              <GlassSurface
-                level="secondary"
-                borderRadius={16}
-                onPress={() => navigation.navigate('PeopleHome')}
-                contentStyle={styles.emptyInline}
-              >
-                <Text style={[styles.emptyInlineTitle, { color: glass.textPrimary }]}>
-                  No connections yet
-                </Text>
-                <Text style={[styles.emptyInlineSub, { color: glass.textSecondary }]}>
-                  Meet people who share your interests on People Discovery.
-                </Text>
-              </GlassSurface>
-            </View>
-          )}
-        </View>
-
-        {/* I. Profile Management */}
-        <View style={styles.sectionBlock}>
-          <Text style={[styles.sectionTitle, { color: glass.textPrimary }]}>Management</Text>
-          <GlassSurface level="primary" borderRadius={16} contentStyle={styles.mgmtList}>
-            {[
-              {
-                icon: 'time-outline' as const,
-                label: 'Availability',
-                sub: formatAvailabilitySummary(availability),
-                onPress: () => setIsAvailabilityModalVisible(true),
-              },
-              {
-                icon: 'bookmark-outline' as const,
-                label: 'Saved Items',
-                sub: `${savedItems.length} saved`,
-                onPress: () => setIsSavedItemsModalVisible(true),
-              },
-              {
-                icon: 'star-outline' as const,
-                label: 'Reviews',
-                sub:
-                  ratingSummary && ratingSummary.totalReviews > 0
-                    ? `${ratingSummary.averageRating.toFixed(1)} · ${ratingSummary.totalReviews} reviews`
-                    : 'No reviews yet',
-                onPress: () => setIsReviewsModalVisible(true),
-              },
-              {
-                icon: 'settings-outline' as const,
-                label: 'Settings & Privacy',
-                sub: `Theme: ${preference}`,
-                onPress: () => setIsSettingsModalVisible(true),
-              },
-              {
-                icon: 'help-circle-outline' as const,
-                label: 'Help & Support',
-                sub: 'Safety & guidelines',
-                onPress: () => setIsHelpModalVisible(true),
-              },
-            ].map((row, idx, arr) => (
-              <TouchableOpacity
-                key={row.label}
-                onPress={row.onPress}
-                activeOpacity={0.75}
-                style={[
-                  styles.mgmtRow,
-                  idx < arr.length - 1 && {
-                    borderBottomWidth: StyleSheet.hairlineWidth,
-                    borderBottomColor: glass.divider,
-                  },
-                ]}
-              >
-                <Ionicons name={row.icon} size={19} color={glass.textPrimary} />
-                <View style={{ flex: 1 }}>
-                  <Text style={[styles.mgmtLabel, { color: glass.textPrimary }]}>{row.label}</Text>
-                  <Text style={[styles.mgmtSub, { color: glass.textMuted }]} numberOfLines={1}>
-                    {row.sub}
+              {(userLocation?.city || profile?.city) ? (
+                <View style={styles.locationRow}>
+                  <Ionicons name="location-outline" size={14} color={glass.textMuted} />
+                  <Text style={[styles.locationText, { color: glass.textMuted }]}>
+                    {userLocation?.city || profile?.city}
                   </Text>
                 </View>
-                <Ionicons name="chevron-forward" size={16} color={glass.textMuted} />
-              </TouchableOpacity>
-            ))}
-          </GlassSurface>
+              ) : null}
 
-          <TouchableOpacity
-            onPress={() => void handleLogout()}
-            style={[styles.logoutBtn, { borderColor: glass.borderColor.secondary }]}
-            activeOpacity={0.8}
-          >
-            <Text style={[styles.logoutText, { color: glass.textSecondary }]}>Log Out</Text>
-          </TouchableOpacity>
-        </View>
+              {profile?.bio ? (
+                <Text style={[styles.bioText, { color: glass.textSecondary }]}>{profile.bio}</Text>
+              ) : null}
+            </View>
+
+            {journeySection}
+            {interestsSection}
+            {momentsSection}
+            {historySection}
+            {communitiesSection}
+            {connectionsSection}
+            {managementSection}
+          </>
+        )}
       </ScrollView>
 
       {/* Overflow Menu Modal */}
@@ -934,6 +1086,146 @@ export function ProfileScreen() {
 const styles = StyleSheet.create({
   root: { flex: 1 },
   scroll: { flex: 1 },
+  desktopScrollContent: {
+    width: '100%',
+    maxWidth: 1080,
+    alignSelf: 'center',
+    paddingHorizontal: 32,
+    paddingTop: 28,
+  },
+  desktopHeroCard: {
+    backgroundColor: '#0C0E13',
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: 'rgba(245, 240, 232, 0.08)',
+    overflow: 'hidden',
+    marginBottom: 24,
+  },
+  desktopBanner: {
+    width: '100%',
+    height: 118,
+    position: 'relative',
+    overflow: 'hidden',
+  },
+  desktopBannerImg: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    width: '100%',
+    height: '100%',
+  },
+  desktopHeroBody: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    paddingHorizontal: 28,
+    paddingBottom: 24,
+    paddingTop: 14,
+    gap: 20,
+  },
+  desktopAvatarWrap: {
+    marginTop: -56,
+    width: 96,
+    height: 96,
+    borderRadius: 48,
+    borderWidth: 4,
+    borderColor: '#0C0E13',
+    backgroundColor: '#191B20',
+    overflow: 'hidden',
+    flexShrink: 0,
+  },
+  desktopAvatarImg: {
+    width: '100%',
+    height: '100%',
+  },
+  desktopAvatarFallback: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#191B20',
+  },
+  desktopAvatarInitial: {
+    fontFamily: FontFamily.extraBold,
+    fontSize: 32,
+    color: '#F5F0E8',
+  },
+  desktopIdentityCol: {
+    flex: 1,
+    minWidth: 0,
+    gap: 4,
+  },
+  desktopDisplayName: {
+    fontFamily: FontFamily.extraBold,
+    fontSize: 26,
+    letterSpacing: -0.6,
+  },
+  desktopMetaRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    flexWrap: 'wrap',
+  },
+  desktopMetaDot: {
+    fontSize: 14,
+  },
+  desktopBioText: {
+    fontFamily: FontFamily.regular,
+    fontSize: 14,
+    lineHeight: 20,
+    marginTop: 4,
+  },
+  desktopActionsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    flexShrink: 0,
+  },
+  desktopPrimaryBtn: {
+    paddingHorizontal: 18,
+    height: 36,
+    borderRadius: 999,
+    backgroundColor: '#F5F0E8',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  desktopPrimaryBtnText: {
+    fontFamily: FontFamily.semiBold,
+    fontSize: 13,
+    color: '#08090C',
+  },
+  desktopIconBtn: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: '#151922',
+    borderWidth: 1,
+    borderColor: 'rgba(245, 240, 232, 0.12)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  desktopColumns: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 24,
+  },
+  desktopLeftCol: {
+    width: 348,
+    flexShrink: 0,
+    gap: 24,
+  },
+  desktopRightCol: {
+    flex: 1,
+    minWidth: 0,
+    gap: 24,
+  },
+  desktopSection: {
+    paddingHorizontal: 0,
+    marginBottom: 0,
+  },
+  desktopSectionHeader: {
+    paddingHorizontal: 0,
+  },
   heroPillBtn: {
     paddingHorizontal: 13,
     paddingVertical: 8,

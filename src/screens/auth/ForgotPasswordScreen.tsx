@@ -9,6 +9,8 @@ import {
   TouchableOpacity,
   StyleSheet,
   Keyboard,
+  Platform,
+  useWindowDimensions,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -27,6 +29,8 @@ function validateEmail(email: string): string | undefined {
 }
 
 export function ForgotPasswordScreen({ navigation }: Props) {
+  const { width } = useWindowDimensions();
+  const isWideWeb = Platform.OS === 'web' && width >= 640;
   const [email, setEmail] = useState('');
   const [emailError, setEmailError] = useState<string | undefined>();
   const [isLoading, setIsLoading] = useState(false);
@@ -56,10 +60,14 @@ export function ForgotPasswordScreen({ navigation }: Props) {
   return (
     <SafeAreaView style={styles.safeArea} edges={['top', 'bottom', 'left', 'right']}>
       <ScrollView
-        contentContainerStyle={styles.scrollContent}
+        contentContainerStyle={[
+          styles.scrollContent,
+          isWideWeb && styles.webScrollContent,
+        ]}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
+        <View style={isWideWeb ? styles.webCard : undefined}>
         {/* Header */}
         <View style={styles.header}>
           <TouchableOpacity
@@ -125,6 +133,7 @@ export function ForgotPasswordScreen({ navigation }: Props) {
             </View>
           </>
         )}
+        </View>
       </ScrollView>
     </SafeAreaView>
   );
@@ -139,6 +148,21 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     paddingHorizontal: Spacing[6],
     paddingBottom: Spacing[8],
+  },
+  webScrollContent: {
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingVertical: 48,
+  },
+  webCard: {
+    width: '100%',
+    maxWidth: 460,
+    backgroundColor: '#0A0C10',
+    borderRadius: 24,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.08)',
+    paddingHorizontal: 32,
+    paddingVertical: 32,
   },
   header: {
     flexDirection: 'row',

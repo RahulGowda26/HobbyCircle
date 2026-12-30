@@ -323,6 +323,7 @@ const styles = StyleSheet.create({
   },
   floatingCapsule: {
     width: '100%',
+    maxWidth: Platform.OS === 'web' ? 520 : undefined,
     height: FLOATING_TAB_BAR_HEIGHT,
     borderRadius: FLOATING_TAB_BAR_HEIGHT / 2,
     overflow: 'hidden',
@@ -337,6 +338,11 @@ const styles = StyleSheet.create({
       android: {
         elevation: 16,
       },
+      web: {
+        backdropFilter: 'blur(20px)',
+        WebkitBackdropFilter: 'blur(20px)',
+        boxShadow: '0 16px 40px rgba(0, 0, 0, 0.65)',
+      } as any,
     }),
   },
   tabsRow: {

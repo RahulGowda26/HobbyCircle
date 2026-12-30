@@ -26,6 +26,7 @@ import {
   StatusBar,
   Modal,
   NativeModules,
+  useWindowDimensions,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -140,6 +141,8 @@ export const HomeScreen = React.memo(function HomeScreen() {
   const { user } = useAuth();
   const { colors, isDark } = useAppTheme();
   const insets = useSafeAreaInsets();
+  const { width: viewportWidth } = useWindowDimensions();
+  const isDesktopWeb = Platform.OS === 'web' && viewportWidth >= 960;
   const statusBarHeight = Platform.OS === 'android' ? (StatusBar.currentHeight ?? 36) : 0;
   const topInset = Math.max(insets.top, statusBarHeight);
   const glass = useGlassTokens();
@@ -1540,7 +1543,11 @@ export const HomeScreen = React.memo(function HomeScreen() {
           ref={homeScrollRef}
           onLayout={handleInitialScrollLayout}
           style={[styles.scrollView, { backgroundColor: homeCanvasBg }]}
-          contentContainerStyle={[styles.scrollContent, { paddingBottom: getBottomScrollPadding(insets.bottom) }]}
+          contentContainerStyle={[
+            styles.scrollContent,
+            isDesktopWeb && styles.desktopScrollContent,
+            { paddingBottom: isDesktopWeb ? 48 : getBottomScrollPadding(insets.bottom) },
+          ]}
           contentInsetAdjustmentBehavior="never"
           showsVerticalScrollIndicator={false}
         >
@@ -1560,7 +1567,11 @@ export const HomeScreen = React.memo(function HomeScreen() {
         ref={homeScrollRef}
         onLayout={handleInitialScrollLayout}
         style={[styles.scrollView, { backgroundColor: homeCanvasBg }]}
-        contentContainerStyle={[styles.scrollContent, { paddingBottom: getBottomScrollPadding(insets.bottom) }]}
+        contentContainerStyle={[
+          styles.scrollContent,
+          isDesktopWeb && styles.desktopScrollContent,
+          { paddingBottom: isDesktopWeb ? 48 : getBottomScrollPadding(insets.bottom) },
+        ]}
         contentInsetAdjustmentBehavior="never"
         showsVerticalScrollIndicator={false}
         refreshControl={
@@ -2409,6 +2420,13 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     paddingBottom: 0,
+  },
+  desktopScrollContent: {
+    width: '100%',
+    maxWidth: 1120,
+    alignSelf: 'center',
+    paddingHorizontal: 28,
+    paddingTop: 12,
   },
   peopleSectionContainer: {
     marginTop: Spacing[1],

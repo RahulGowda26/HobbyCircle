@@ -10,6 +10,7 @@ import {
   Platform,
   ScrollView,
   Alert,
+  useWindowDimensions,
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -808,8 +809,12 @@ export const ChatListScreen = React.memo(function ChatListScreen() {
     };
   }, [activeFilter, searchQuery, showArchived]);
 
+  const { width: viewportWidth } = useWindowDimensions();
+  const isDesktopWeb = Platform.OS === 'web' && viewportWidth >= 960;
+
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: glass.canvasBg }]} edges={['top']}>
+      <View style={[styles.innerWrap, isDesktopWeb && styles.desktopInnerWrap]}>
       {/* Minimal Header */}
       <View style={styles.header}>
         <View>
@@ -923,11 +928,12 @@ export const ChatListScreen = React.memo(function ChatListScreen() {
             />
           }
           contentContainerStyle={{
-            paddingBottom: getBottomScrollPadding(insets.bottom) + 64,
+            paddingBottom: isDesktopWeb ? 48 : getBottomScrollPadding(insets.bottom) + 64,
           }}
           showsVerticalScrollIndicator={false}
         />
       )}
+      </View>
 
       {/* Mandatory Floating + Button (bottom-right above bottom tab bar) */}
       <FloatingChatFab
@@ -986,6 +992,18 @@ export const ChatListScreen = React.memo(function ChatListScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+  },
+  innerWrap: {
+    flex: 1,
+    width: '100%',
+  },
+  desktopInnerWrap: {
+    maxWidth: 900,
+    alignSelf: 'center',
+    borderLeftWidth: 1,
+    borderRightWidth: 1,
+    borderColor: 'rgba(245, 240, 232, 0.06)',
+    paddingTop: 16,
   },
   header: {
     flexDirection: 'row',

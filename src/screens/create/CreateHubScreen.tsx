@@ -5,6 +5,8 @@ import {
   StyleSheet,
   ScrollView,
   TouchableOpacity,
+  Platform,
+  useWindowDimensions,
 } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -23,32 +25,38 @@ export const CreateHubScreen = React.memo(function CreateHubScreen({
 }: CreateHubScreenProps) {
   const glass = useGlassTokens();
   const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
+  const isDesktopWeb = Platform.OS === 'web' && width >= 960;
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: glass.canvasBg }]} edges={['top']}>
       <ScrollView
         contentContainerStyle={[
           styles.content,
-          { paddingBottom: getBottomScrollPadding(insets.bottom) },
+          isDesktopWeb && styles.contentDesktop,
+          { paddingBottom: isDesktopWeb ? 48 : getBottomScrollPadding(insets.bottom) },
         ]}
         showsVerticalScrollIndicator={false}
       >
         {/* Minimal Editorial Header */}
-        <View style={styles.header}>
+        <View style={[styles.header, isDesktopWeb && styles.headerDesktop]}>
           <Text style={[styles.eyebrow, { color: '#E5C49A' }]}>FORAY</Text>
-          <Text style={[styles.title, { color: '#E9E4DC' }]}>Create</Text>
+          <Text style={[styles.title, isDesktopWeb && styles.titleDesktop, { color: '#E9E4DC' }]}>
+            Create
+          </Text>
           <Text style={[styles.subtitle, { color: '#9E9A93' }]}>
             Start something real with people nearby.
           </Text>
         </View>
 
         {/* Primary Creation Options */}
-        <View style={styles.optionsList}>
+        <View style={[styles.optionsList, isDesktopWeb && styles.optionsListDesktop]}>
           <TouchableOpacity
             onPress={onCreateActivity}
             activeOpacity={0.82}
             accessibilityRole="button"
             accessibilityLabel="Create Activity"
+            style={isDesktopWeb ? styles.optionTouchDesktop : undefined}
           >
             <GlassSurface level="primary" borderRadius={16} contentStyle={styles.optionCard}>
               <View
@@ -91,6 +99,7 @@ export const CreateHubScreen = React.memo(function CreateHubScreen({
             activeOpacity={0.82}
             accessibilityRole="button"
             accessibilityLabel="Create Community"
+            style={isDesktopWeb ? styles.optionTouchDesktop : undefined}
           >
             <GlassSurface level="primary" borderRadius={16} contentStyle={styles.optionCard}>
               <View
@@ -142,8 +151,18 @@ const styles = StyleSheet.create({
     paddingTop: Spacing[4],
     flexGrow: 1,
   },
+  contentDesktop: {
+    width: '100%',
+    maxWidth: 920,
+    alignSelf: 'center',
+    paddingHorizontal: 36,
+    paddingTop: 48,
+  },
   header: {
     marginBottom: Spacing[6],
+  },
+  headerDesktop: {
+    marginBottom: 32,
   },
   eyebrow: {
     fontFamily: FontFamily.semiBold,
@@ -157,6 +176,10 @@ const styles = StyleSheet.create({
     letterSpacing: -0.7,
     marginBottom: 6,
   },
+  titleDesktop: {
+    fontSize: 36,
+    letterSpacing: -1,
+  },
   subtitle: {
     fontFamily: FontFamily.regular,
     fontSize: 15,
@@ -164,6 +187,13 @@ const styles = StyleSheet.create({
   },
   optionsList: {
     gap: 14,
+  },
+  optionsListDesktop: {
+    flexDirection: 'row',
+    gap: 20,
+  },
+  optionTouchDesktop: {
+    flex: 1,
   },
   optionCard: {
     flexDirection: 'row',

@@ -6,6 +6,9 @@ import { AuthProvider } from './src/features/auth/AuthContext';
 import { RootNavigator } from './src/navigation/RootNavigator';
 import { AppDialogProvider } from './src/components/ui/AppDialog';
 import { StartupService, type StartupResult } from './src/services/startup.service';
+import { injectWebStyles } from './src/web/injectWebStyles';
+
+injectWebStyles();
 
 LogBox.ignoreLogs([
   'Internal React error: Expected static flag was missing',

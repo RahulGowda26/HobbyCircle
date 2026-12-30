@@ -2,7 +2,7 @@
 // Placeholder: "Search activities, people, communities..."
 
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, Platform, useWindowDimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { FontFamily, Spacing } from '../../../theme';
 import { useGlassTokens } from '../../../components/ui';
@@ -23,14 +23,17 @@ export const HomeSearchBar = React.memo(function HomeSearchBar({
   hasActiveFilter = false,
 }: HomeSearchBarProps) {
   const glass = useGlassTokens();
+  const { width } = useWindowDimensions();
+  const isDesktopWeb = Platform.OS === 'web' && width >= 960;
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, isDesktopWeb && styles.containerDesktop]}>
       <View
         style={[
           styles.searchBar,
+          isDesktopWeb && styles.searchBarDesktop,
           {
-            backgroundColor: glass.isDark ? '#080D14' : glass.surfaceBg.primary,
+            backgroundColor: glass.isDark ? '#0C0F14' : glass.surfaceBg.primary,
             borderColor: glass.isDark ? 'rgba(255, 255, 255, 0.10)' : glass.borderColor.primary,
           },
         ]}
@@ -81,6 +84,11 @@ const styles = StyleSheet.create({
     marginTop: Spacing[1],
     marginBottom: Spacing[3],
   },
+  containerDesktop: {
+    paddingHorizontal: 0,
+    marginTop: 4,
+    marginBottom: 22,
+  },
   searchBar: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -88,6 +96,11 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     paddingHorizontal: 16,
     height: 48,
+  },
+  searchBarDesktop: {
+    maxWidth: 520,
+    height: 44,
+    borderRadius: 14,
   },
   searchMainArea: {
     flex: 1,
